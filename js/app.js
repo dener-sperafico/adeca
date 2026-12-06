@@ -1,21 +1,21 @@
 // Entrada: escolhe o backend, cuida do login, da navegação por hash e da troca de telas.
-import { simbolo, icone } from './icones.js?v=3';
-import { navInferior } from './componentes.js?v=3';
-import { conectar, desconectar, assinar, getEstado } from './store.js?v=3';
-import { fecharTodasFolhas, toast, temCamadaAberta } from './ui.js?v=3';
-import { esc } from './util.js?v=3';
+import { simbolo, icone } from './icones.js?v=4';
+import { navInferior } from './componentes.js?v=4';
+import { conectar, desconectar, assinar, getEstado } from './store.js?v=4';
+import { fecharTodasFolhas, toast, temCamadaAberta } from './ui.js?v=4';
+import { esc } from './util.js?v=4';
 
-import * as Inicio from './telas/inicio.js?v=3';
-import * as Adega from './telas/adega.js?v=3';
-import * as QueroProvar from './telas/quero-provar.js?v=3';
-import * as Perfil from './telas/perfil.js?v=3';
-import * as Form from './telas/formulario.js?v=3';
-import * as Vinho from './telas/vinho.js?v=3';
-import * as Vinicola from './telas/vinicola.js?v=3';
-import * as Vinicolas from './telas/vinicolas.js?v=3';
-import * as ListaVinhos from './telas/lista.js?v=3';
-import * as Exportar from './telas/exportar.js?v=3';
-import * as Admin from './telas/admin.js?v=3';
+import * as Inicio from './telas/inicio.js?v=4';
+import * as Adega from './telas/adega.js?v=4';
+import * as QueroProvar from './telas/quero-provar.js?v=4';
+import * as Perfil from './telas/perfil.js?v=4';
+import * as Form from './telas/formulario.js?v=4';
+import * as Vinho from './telas/vinho.js?v=4';
+import * as Vinicola from './telas/vinicola.js?v=4';
+import * as Vinicolas from './telas/vinicolas.js?v=4';
+import * as ListaVinhos from './telas/lista.js?v=4';
+import * as Exportar from './telas/exportar.js?v=4';
+import * as Admin from './telas/admin.js?v=4';
 
 export const DEMO = new URLSearchParams(location.search).get('demo') === '1';
 const app = document.getElementById('app');
@@ -196,7 +196,7 @@ window.addEventListener('adeca:erro-gravacao', (e) => {
 // ---------- partida ----------
 async function iniciar() {
   telaCarregando();
-  backend = DEMO ? (await import('./mock.js?v=3')).backend : (await import('./firebase.js?v=3')).backend;
+  backend = DEMO ? (await import('./mock.js?v=4')).backend : (await import('./firebase.js?v=4')).backend;
   if (DEMO) document.documentElement.dataset.demo = '1';
   assinar((estado) => telaAtual?.atualizar?.(estado));
   await backend.iniciar((s) => {

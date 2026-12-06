@@ -1,12 +1,12 @@
 // Lista de vinícolas.
-import { icone } from '../icones.js?v=3';
-import { PAIS_POR_ISO } from '../catalogo.js?v=3';
-import { avatar, bandeira, vazio } from '../componentes.js?v=3';
-import { esc, norm, plural, debounce } from '../util.js?v=3';
-import { voltar, navegar } from '../app.js?v=3';
-import { abrirSeletorVinicola } from './seletores.js?v=3';
-import { getEstado } from '../store.js?v=3';
-import { vinicolasDaPessoa, todasVinicolas } from '../model.js?v=3';
+import { icone } from '../icones.js?v=4';
+import { PAIS_POR_ISO } from '../catalogo.js?v=4';
+import { avatar, bandeira, vazio } from '../componentes.js?v=4';
+import { esc, norm, plural, debounce } from '../util.js?v=4';
+import { voltar, navegar } from '../app.js?v=4';
+import { abrirSeletorVinicola } from './seletores.js?v=4';
+import { getEstado } from '../store.js?v=4';
+import { vinicolasDaPessoa, todasVinicolas } from '../model.js?v=4';
 
 let ctx = null, q = '', pais = '';
 
@@ -52,11 +52,11 @@ function desenharLista(estado) {
   // Sem busca: as vinícolas da pessoa. Com busca: procura também no catálogo inteiro.
   const base = qq ? todasVinicolas(estado) : minhas;
   const l = base
-    .filter((v) => (!pais || v.pais_iso === pais) && (!qq || norm([v.nome, v.regiao, PAIS_POR_ISO[v.pais_iso]?.nome].join(' ')).includes(qq)))
+    .filter((v) => (!pais || v.pais_iso === pais) && (!qq || norm([v.nome, v.regiao, v.cidade, PAIS_POR_ISO[v.pais_iso]?.nome].join(' ')).includes(qq)))
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const n = (id) => estado.vinhos.filter((v) => v.vinicola_id === id).length;
   box.innerHTML = l.length ? `<div class="op-lista">${l.map((v) => {
-    const origem = [v.regiao, PAIS_POR_ISO[v.pais_iso]?.nome].filter(Boolean).join(', ');
+    const origem = [v.regiao || v.cidade, PAIS_POR_ISO[v.pais_iso]?.nome].filter(Boolean).join(', ');
     return `<a class="op" href="#/vinicola/${esc(v.id)}" style="min-height:64px">${avatar(v.nome, 40, v.logo_url)}<span class="txt"><span class="t1" style="font-weight:800">${esc(v.nome)}</span>${origem ? `<span class="t2">${bandeira(v.pais_iso)}${esc(origem)}</span>` : ''}</span><span class="cap">${plural(n(v.id), 'vinho', 'vinhos')}</span></a>`;
   }).join('')}</div>` : `<p class="apoio" style="padding:16px 0">Nada encontrado.</p>`;
 }

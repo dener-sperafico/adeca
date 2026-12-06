@@ -1,8 +1,8 @@
 // Estado no aparelho + ações. Lê do backend (Firebase ou demonstração) e grava em lote.
-import { limpar } from './schema.js?v=3';
-import { novoId } from './util.js?v=3';
-import { degustacoesDe, ordemDegustacao, vinicolaPorId } from './model.js?v=3';
-import { COLECOES } from './schema.js?v=3';
+import { limpar } from './schema.js?v=4';
+import { novoId } from './util.js?v=4';
+import { degustacoesDe, ordemDegustacao, vinicolaPorId } from './model.js?v=4';
+import { COLECOES } from './schema.js?v=4';
 
 let backend = null;
 let estado = { vinhos: [], degustacoes: [], vinicolas: [], vinicolas_info: [], catalogo: [], listas: [], prefs: {}, carregado: false };
@@ -183,7 +183,7 @@ export function atualizarVinicola(id, dados) {
 // Catálogo (só o administrador): grava em catalogo_vinicolas. itens: [{ id?, nome, pais_iso, regiao }]
 export async function gravarCatalogo(itens) {
   const t = agora();
-  const lista = itens.map((i) => ({ id: i.id || novoId(), dados: limpar({ nome: i.nome, pais_iso: i.pais_iso, regiao: i.regiao, logo_url: i.logo_url, atualizado_em: t, ...(i.id ? {} : { criado_em: t }) }) }));
+  const lista = itens.map((i) => ({ id: i.id || novoId(), dados: limpar({ nome: i.nome, pais_iso: i.pais_iso, regiao: i.regiao, cidade: i.cidade, estado: i.estado, logo_url: i.logo_url, atualizado_em: t, ...(i.id ? {} : { criado_em: t }) }) }));
   await backend.gravarCatalogo(lista);
   return lista.length;
 }

@@ -1,13 +1,13 @@
 // Folhas de seleção: vinícola (com Nova vinícola), país e uva.
-import { icone } from '../icones.js?v=3';
-import { PAISES, PAIS_POR_ISO, REGIOES, UVAS } from '../catalogo.js?v=3';
-import { avatar, bandeira } from '../componentes.js?v=3';
-import { abrirFolha } from '../ui.js?v=3';
-import { esc, norm, debounce, iniciais, paraData } from '../util.js?v=3';
-import { getEstado } from '../store.js?v=3';
-import * as store from '../store.js?v=3';
-import { valoresUsados, todasVinicolas as todasDoModelo, vinicolaPorId } from '../model.js?v=3';
-import { LIMITES, CATALOGO_VINICOLAS_ATIVO } from '../schema.js?v=3';
+import { icone } from '../icones.js?v=4';
+import { PAISES, PAIS_POR_ISO, REGIOES, UVAS } from '../catalogo.js?v=4';
+import { avatar, bandeira } from '../componentes.js?v=4';
+import { abrirFolha } from '../ui.js?v=4';
+import { esc, norm, debounce, iniciais, paraData } from '../util.js?v=4';
+import { getEstado } from '../store.js?v=4';
+import * as store from '../store.js?v=4';
+import { valoresUsados, todasVinicolas as todasDoModelo, vinicolaPorId } from '../model.js?v=4';
+import { LIMITES, CATALOGO_VINICOLAS_ATIVO } from '../schema.js?v=4';
 
 // ---------- vinícolas ----------
 function todasVinicolas() {
@@ -27,7 +27,7 @@ function todasVinicolas() {
 
 const linhaOrigem = (v) => {
   const p = PAIS_POR_ISO[v.pais_iso]?.nome;
-  return [v.regiao, p].filter(Boolean).join(', ');
+  return [v.regiao || v.cidade, p].filter(Boolean).join(', ');
 };
 
 export function abrirSeletorVinicola({ atual, aoEscolher, direto = false, nomeInicial = '' }) {
@@ -49,7 +49,7 @@ export function abrirSeletorVinicola({ atual, aoEscolher, direto = false, nomeIn
     const input = corpo.querySelector('input');
     const desenhar = () => {
       const qq = norm(q);
-      const l = vs.filter((v) => (!pais || v.pais_iso === pais) && (!qq || norm([v.nome, PAIS_POR_ISO[v.pais_iso]?.nome, v.regiao].join(' ')).includes(qq)));
+      const l = vs.filter((v) => (!pais || v.pais_iso === pais) && (!qq || norm([v.nome, PAIS_POR_ISO[v.pais_iso]?.nome, v.regiao, v.cidade].join(' ')).includes(qq)));
       const box = corpo.querySelector('[data-lista]');
       const fim = corpo.querySelector('[data-fim]');
       if (!l.length && q) {

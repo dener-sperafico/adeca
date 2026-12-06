@@ -1,11 +1,11 @@
 // Busca, filtros e ordenação compartilhados entre Adega e Quero provar.
-import { icone } from '../icones.js?v=3';
-import { TIPOS, PAIS_POR_ISO } from '../catalogo.js?v=3';
-import { chip, dot, bandeira, avatar } from '../componentes.js?v=3';
-import { abrirFolha } from '../ui.js?v=3';
-import { esc, norm, debounce } from '../util.js?v=3';
-import { opcoesFiltro, filtrosAtivos, vinicolaPorId } from '../model.js?v=3';
-import { trocarQuery } from '../app.js?v=3';
+import { icone } from '../icones.js?v=4';
+import { TIPOS, PAIS_POR_ISO } from '../catalogo.js?v=4';
+import { chip, dot, bandeira, avatar } from '../componentes.js?v=4';
+import { abrirFolha } from '../ui.js?v=4';
+import { esc, norm, debounce } from '../util.js?v=4';
+import { opcoesFiltro, filtrosAtivos, vinicolaPorId } from '../model.js?v=4';
+import { trocarQuery } from '../app.js?v=4';
 
 export function lerFiltros(query) {
   const lista = (k) => (query.get(k) ? query.get(k).split(',').filter(Boolean) : []);

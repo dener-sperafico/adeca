@@ -1,15 +1,15 @@
 // Página da vinícola.
-import { icone } from '../icones.js?v=3';
-import { PAIS_POR_ISO } from '../catalogo.js?v=3';
-import { avatar, bandeira, itemVinho } from '../componentes.js?v=3';
-import { vinhosDaVinicola, mediaDe, degustacoesDe, ordenar, vinicolaPorId } from '../model.js?v=3';
-import { esc, fmtNota } from '../util.js?v=3';
-import { abrirFolha, toast } from '../ui.js?v=3';
-import { voltar } from '../app.js?v=3';
-import * as store from '../store.js?v=3';
-import { getEstado } from '../store.js?v=3';
-import { abrirSeletorPais, ligarAutocompletar, regioesSugeridas } from './seletores.js?v=3';
-import { LIMITES, FOTOS_ATIVAS } from '../schema.js?v=3';
+import { icone } from '../icones.js?v=4';
+import { PAIS_POR_ISO } from '../catalogo.js?v=4';
+import { avatar, bandeira, itemVinho } from '../componentes.js?v=4';
+import { vinhosDaVinicola, mediaDe, degustacoesDe, ordenar, vinicolaPorId } from '../model.js?v=4';
+import { esc, fmtNota } from '../util.js?v=4';
+import { abrirFolha, toast } from '../ui.js?v=4';
+import { voltar } from '../app.js?v=4';
+import * as store from '../store.js?v=4';
+import { getEstado } from '../store.js?v=4';
+import { abrirSeletorPais, ligarAutocompletar, regioesSugeridas } from './seletores.js?v=4';
+import { LIMITES, FOTOS_ATIVAS } from '../schema.js?v=4';
 
 let ctx = null;
 
@@ -47,6 +47,7 @@ function desenhar(estado) {
         ${FOTOS_ATIVAS && !vc.logo_url ? `<span class="cap">Logo opcional. Sem logo, ficam as iniciais.</span>` : ''}
         <h1 class="h1">${esc(vc.nome)}</h1>
         ${origem ? `<div class="linha-origem">${bandeira(vc.pais_iso)}<span>${esc(origem)}</span></div>` : ''}
+        ${vc.cidade && vc.cidade !== vc.regiao ? `<div class="cap">${esc([vc.cidade, vc.estado].filter(Boolean).join(', '))}</div>` : ''}
       </div>
       <div class="contadores">
         <div class="mini-cont"><span class="n num">${prov.length}</span><span class="cap">Vinhos</span></div>

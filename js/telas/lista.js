@@ -1,12 +1,12 @@
 // Vinhos de uma lista.
-import { icone } from '../icones.js?v=3';
-import { itemVinho, vazio } from '../componentes.js?v=3';
-import { ordenar } from '../model.js?v=3';
-import { esc } from '../util.js?v=3';
-import { abrirFolha, confirmar, toast } from '../ui.js?v=3';
-import { voltar, navegar } from '../app.js?v=3';
-import * as store from '../store.js?v=3';
-import { folhaLista } from './adega.js?v=3';
+import { icone } from '../icones.js?v=4';
+import { itemVinho, vazio } from '../componentes.js?v=4';
+import { ordenar } from '../model.js?v=4';
+import { esc } from '../util.js?v=4';
+import { abrirFolha, confirmar, toast } from '../ui.js?v=4';
+import { voltar, navegar } from '../app.js?v=4';
+import * as store from '../store.js?v=4';
+import { folhaLista } from './adega.js?v=4';
 
 let ctx = null;
 
