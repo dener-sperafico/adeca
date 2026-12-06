@@ -1,6 +1,6 @@
 // Backend falso para o modo demonstração (?demo=1). Dados de exemplo fictícios, só neste navegador.
-import { COLECOES } from './schema.js?v=2';
-import { local } from './util.js?v=2';
+import { COLECOES } from './schema.js?v=3';
+import { local } from './util.js?v=3';
 
 const CHAVE = 'adeca:demo:dados';
 const ouvintes = new Set();

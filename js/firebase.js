@@ -1,7 +1,7 @@
 // Backend real: Firebase Auth (Google) + Firestore com cache persistente.
-import { firebaseConfig } from './config.js?v=2';
-import { COLECOES } from './schema.js?v=2';
-import { isoDia, local } from './util.js?v=2';
+import { firebaseConfig } from './config.js?v=3';
+import { COLECOES } from './schema.js?v=3';
+import { isoDia, local } from './util.js?v=3';
 
 const V = '13.4.0';
 const BASE = `https://www.gstatic.com/firebasejs/${V}`;

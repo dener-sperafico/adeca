@@ -225,7 +225,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .fld:focus-within, input.fld:focus, textarea.fld:focus { background: var(--branco); box-shadow: inset 0 0 0 1.5px var(--vinho); }
 .fld input { border: 0; background: transparent; flex: 1; min-width: 0; height: 100%; padding: 0; font-size: 1rem; }
-.fld input:focus-visible { outline: none; }
+.fld input:focus-visible, input.fld:focus-visible, textarea.fld:focus-visible { outline: none; }
 .fld input::placeholder, textarea.fld::placeholder { color: var(--texto-3); opacity: 1; }
 .fld .ico { color: var(--texto-3); flex: none; display: inline-flex; }
 .fld .sufixo { color: var(--texto-3); font-weight: 600; }

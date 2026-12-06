@@ -1,8 +1,8 @@
 // Componentes: funções que devolvem HTML. As telas só montam componentes.
-import { icone, estrela } from './icones.js?v=2';
-import { PAIS_POR_ISO, TIPO_NOME, NIVEL_NOME } from './catalogo.js?v=2';
-import { esc, fmtNota, fmtData, iniciais } from './util.js?v=2';
-import { mediaDe, regiaoOuUva, vinicolaDe, estrelasDaMedia } from './model.js?v=2';
+import { icone, estrela } from './icones.js?v=3';
+import { PAIS_POR_ISO, TIPO_NOME, NIVEL_NOME } from './catalogo.js?v=3';
+import { esc, fmtNota, fmtData, iniciais } from './util.js?v=3';
+import { mediaDe, regiaoOuUva, vinicolaDe, estrelasDaMedia } from './model.js?v=3';
 
 // ---------- garrafa ----------
 const GARRAFA = {

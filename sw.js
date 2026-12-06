@@ -1,6 +1,6 @@
 // Service worker: network-first para os arquivos do app, cache como reserva offline.
 // Os dados offline ficam com o Firestore, não aqui.
-const VERSAO = 2;
+const VERSAO = 3;
 const CACHE = `app-v${VERSAO}`;
 
 const ARQUIVOS = [

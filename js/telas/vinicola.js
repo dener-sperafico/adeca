@@ -1,15 +1,15 @@
 // Página da vinícola.
-import { icone } from '../icones.js?v=2';
-import { PAIS_POR_ISO } from '../catalogo.js?v=2';
-import { avatar, bandeira, itemVinho } from '../componentes.js?v=2';
-import { vinhosDaVinicola, mediaDe, degustacoesDe, ordenar, vinicolaPorId } from '../model.js?v=2';
-import { esc, fmtNota } from '../util.js?v=2';
-import { abrirFolha, toast } from '../ui.js?v=2';
-import { voltar } from '../app.js?v=2';
-import * as store from '../store.js?v=2';
-import { getEstado } from '../store.js?v=2';
-import { abrirSeletorPais, ligarAutocompletar, regioesSugeridas } from './seletores.js?v=2';
-import { LIMITES, FOTOS_ATIVAS } from '../schema.js?v=2';
+import { icone } from '../icones.js?v=3';
+import { PAIS_POR_ISO } from '../catalogo.js?v=3';
+import { avatar, bandeira, itemVinho } from '../componentes.js?v=3';
+import { vinhosDaVinicola, mediaDe, degustacoesDe, ordenar, vinicolaPorId } from '../model.js?v=3';
+import { esc, fmtNota } from '../util.js?v=3';
+import { abrirFolha, toast } from '../ui.js?v=3';
+import { voltar } from '../app.js?v=3';
+import * as store from '../store.js?v=3';
+import { getEstado } from '../store.js?v=3';
+import { abrirSeletorPais, ligarAutocompletar, regioesSugeridas } from './seletores.js?v=3';
+import { LIMITES, FOTOS_ATIVAS } from '../schema.js?v=3';
 
 let ctx = null;
 
@@ -87,7 +87,7 @@ function editar(vc, focarObs = false) {
       corpo.innerHTML = `
         <div class="campo" data-c="nome"><label class="rotulo" for="en">Nome *</label><input class="fld" id="en" ${focarObs ? '' : 'data-foco'} maxlength="${LIMITES.vinicola_nome}" value="${esc(d.nome)}" autocapitalize="words"><span class="msg-erro" hidden>Preencha o nome</span></div>
         <div class="campo"><span class="rotulo">País</span><button type="button" class="fld sel" data-pais></button></div>
-        <div class="campo"><label class="rotulo" for="er">Região</label><label class="fld"><span class="ico">${icone('regiao', 20)}</span><input id="er" maxlength="${LIMITES.regiao}" value="${esc(d.regiao)}" autocapitalize="words"></label><div data-sug></div></div>
+        <div class="campo"><label class="rotulo" for="er">Cidade ou região</label><label class="fld"><span class="ico">${icone('regiao', 20)}</span><input id="er" maxlength="${LIMITES.regiao}" value="${esc(d.regiao)}" autocapitalize="words"></label><div data-sug></div></div>
         <div class="campo"><label class="rotulo" for="eo">Observações</label><textarea class="fld" id="eo" rows="4" maxlength="${LIMITES.observacoes}" ${focarObs ? 'data-foco' : ''}>${esc(d.observacoes)}</textarea></div>
         <button type="button" class="btn btn-primario largo" data-salvar>Salvar alterações</button>`;
       const pais = corpo.querySelector('[data-pais]');
@@ -118,7 +118,7 @@ function editarObs(vc) {
   const folha = abrirFolha({
     titulo: 'Observações',
     render(corpo) {
-      corpo.innerHTML = `<p class="cap">Nome, país e região vêm do catálogo do Adeca. As observações são só suas.</p>
+      corpo.innerHTML = `<p class="cap">Nome, país e cidade ou região vêm do catálogo do Adeca. As observações são só suas.</p>
         <textarea class="fld" id="eo" rows="5" data-foco maxlength="${LIMITES.observacoes}" aria-label="Observações">${esc(vc.observacoes || '')}</textarea>
         <button type="button" class="btn btn-primario largo" data-salvar>Salvar</button>`;
       requestAnimationFrame(() => corpo.querySelector('#eo').focus());

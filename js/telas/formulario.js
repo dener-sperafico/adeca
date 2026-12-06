@@ -1,16 +1,16 @@
 // Formulário único: Novo vinho (Já provei / Quero provar), Provei, Nova degustação, Editar vinho, Editar degustação.
-import { icone, estrela } from '../icones.js?v=2';
-import { TIPOS, PAIS_POR_ISO, AROMAS, SENSORIAL, NIVEIS } from '../catalogo.js?v=2';
-import { abas, ligarAbas, dot, bandeira, avatar, garrafa, chip } from '../componentes.js?v=2';
-import { abrirSeletorVinicola, abrirSeletorPais, abrirSeletorUva, ligarAutocompletar, regioesSugeridas } from './seletores.js?v=2';
-import { confirmar, toast } from '../ui.js?v=2';
-import { esc, fmtNota, fmtDataCampo, fmtPrecoCentavos, isoDia, paraData, anoAtual, debounce, local, vibrar, capitalizarPalavras, plural } from '../util.js?v=2';
-import { LIMITES, FOTOS_ATIVAS } from '../schema.js?v=2';
-import { getEstado } from '../store.js?v=2';
-import * as store from '../store.js?v=2';
-import { parecidos, vinicolaDe, degustacoesDe, vinicolaPorId } from '../model.js?v=2';
-import { navegar, voltar } from '../app.js?v=2';
-import { destacarNovo } from './quero-provar.js?v=2';
+import { icone, estrela } from '../icones.js?v=3';
+import { TIPOS, PAIS_POR_ISO, AROMAS, SENSORIAL, NIVEIS } from '../catalogo.js?v=3';
+import { abas, ligarAbas, dot, bandeira, avatar, garrafa, chip } from '../componentes.js?v=3';
+import { abrirSeletorVinicola, abrirSeletorPais, abrirSeletorUva, ligarAutocompletar, regioesSugeridas } from './seletores.js?v=3';
+import { confirmar, toast } from '../ui.js?v=3';
+import { esc, fmtNota, fmtDataCampo, fmtPrecoCentavos, isoDia, paraData, anoAtual, debounce, local, vibrar, capitalizarPalavras, plural } from '../util.js?v=3';
+import { LIMITES, FOTOS_ATIVAS } from '../schema.js?v=3';
+import { getEstado } from '../store.js?v=3';
+import * as store from '../store.js?v=3';
+import { parecidos, vinicolaDe, degustacoesDe, vinicolaPorId } from '../model.js?v=3';
+import { navegar, voltar } from '../app.js?v=3';
+import { destacarNovo } from './quero-provar.js?v=3';
 
 const CHAVE_RASCUNHO = 'adeca:rascunho:novo';
 

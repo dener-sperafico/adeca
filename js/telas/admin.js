@@ -1,11 +1,11 @@
 // Catálogo de vinícolas (só o administrador): importar uma lista colada como texto.
-import { icone } from '../icones.js?v=2';
-import { PAISES, PAIS_POR_ISO, REGIOES } from '../catalogo.js?v=2';
-import { bandeira } from '../componentes.js?v=2';
-import { esc, norm, plural } from '../util.js?v=2';
-import { toast } from '../ui.js?v=2';
-import { voltar } from '../app.js?v=2';
-import { getEstado, gravarCatalogo } from '../store.js?v=2';
+import { icone } from '../icones.js?v=3';
+import { PAISES, PAIS_POR_ISO, REGIOES } from '../catalogo.js?v=3';
+import { bandeira } from '../componentes.js?v=3';
+import { esc, norm, plural } from '../util.js?v=3';
+import { toast } from '../ui.js?v=3';
+import { voltar } from '../app.js?v=3';
+import { getEstado, gravarCatalogo } from '../store.js?v=3';
 
 // Nomes aceitos para cada país (português, inglês e abreviações comuns).
 const ALIAS = {
@@ -28,7 +28,7 @@ function regiaoDoCatalogo(iso, texto) {
   return achada || texto.trim();
 }
 
-// Cada linha: nome; país; região  (aceita também tabulação ou |)
+// Cada linha: nome; país; cidade ou região  (aceita também tabulação ou |)
 export function interpretar(texto, catalogoAtual) {
   const existentes = new Set(catalogoAtual.map((c) => `${norm(c.nome)}|${c.pais_iso || ''}`));
   const vistos = new Set();
@@ -69,7 +69,7 @@ export function montar(c) {
       <div class="campo">
         <label class="rotulo" for="lista">Colar lista</label>
         <textarea class="fld" id="lista" rows="8" placeholder="Bodega Alta; Argentina; Mendoza&#10;Quinta do Vale; Portugal; Douro" style="font-size:.9375rem"></textarea>
-        <span class="ajuda">Uma vinícola por linha: nome; país; região. A região é opcional.</span>
+        <span class="ajuda">Uma vinícola por linha: nome; país; cidade ou região. A cidade ou região é opcional.</span>
       </div>
       <button type="button" class="btn btn-secundario largo" data-conferir>Conferir lista</button>
       <div data-previa></div>

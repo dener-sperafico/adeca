@@ -1,13 +1,13 @@
 // Quero provar: vinhos guardados para provar; "Provei" leva ao formulário.
-import { icone } from '../icones.js?v=2';
-import { itemVinho, vazio, esqueleto, nadaEncontrado } from '../componentes.js?v=2';
-import { desejados, filtrar, ordenar, ORDENS_DESEJO, filtrosAtivos } from '../model.js?v=2';
-import { esc, plural } from '../util.js?v=2';
-import { lerFiltros, gravarFiltros, campoBusca, ligarBusca, linhaFiltros, ligarFiltros, folhaOrdenar, mostrarChip } from './filtros.js?v=2';
-import { navegar } from '../app.js?v=2';
-import { toast } from '../ui.js?v=2';
-import * as store from '../store.js?v=2';
-import { getEstado } from '../store.js?v=2';
+import { icone } from '../icones.js?v=3';
+import { itemVinho, vazio, esqueleto, nadaEncontrado } from '../componentes.js?v=3';
+import { desejados, filtrar, ordenar, ORDENS_DESEJO, filtrosAtivos } from '../model.js?v=3';
+import { esc, plural } from '../util.js?v=3';
+import { lerFiltros, gravarFiltros, campoBusca, ligarBusca, linhaFiltros, ligarFiltros, folhaOrdenar, mostrarChip } from './filtros.js?v=3';
+import { navegar } from '../app.js?v=3';
+import { toast } from '../ui.js?v=3';
+import * as store from '../store.js?v=3';
+import { getEstado } from '../store.js?v=3';
 
 let ctx = null, f = null;
 let destacar = null;    // id do vinho recém-adicionado

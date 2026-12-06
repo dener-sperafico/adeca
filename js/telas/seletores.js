@@ -1,13 +1,13 @@
 // Folhas de seleção: vinícola (com Nova vinícola), país e uva.
-import { icone } from '../icones.js?v=2';
-import { PAISES, PAIS_POR_ISO, REGIOES, UVAS } from '../catalogo.js?v=2';
-import { avatar, bandeira } from '../componentes.js?v=2';
-import { abrirFolha } from '../ui.js?v=2';
-import { esc, norm, debounce, iniciais, paraData } from '../util.js?v=2';
-import { getEstado } from '../store.js?v=2';
-import * as store from '../store.js?v=2';
-import { valoresUsados, todasVinicolas as todasDoModelo, vinicolaPorId } from '../model.js?v=2';
-import { LIMITES, CATALOGO_VINICOLAS_ATIVO } from '../schema.js?v=2';
+import { icone } from '../icones.js?v=3';
+import { PAISES, PAIS_POR_ISO, REGIOES, UVAS } from '../catalogo.js?v=3';
+import { avatar, bandeira } from '../componentes.js?v=3';
+import { abrirFolha } from '../ui.js?v=3';
+import { esc, norm, debounce, iniciais, paraData } from '../util.js?v=3';
+import { getEstado } from '../store.js?v=3';
+import * as store from '../store.js?v=3';
+import { valoresUsados, todasVinicolas as todasDoModelo, vinicolaPorId } from '../model.js?v=3';
+import { LIMITES, CATALOGO_VINICOLAS_ATIVO } from '../schema.js?v=3';
 
 // ---------- vinícolas ----------
 function todasVinicolas() {
@@ -42,7 +42,7 @@ export function abrirSeletorVinicola({ atual, aoEscolher, direto = false, nomeIn
     vs.forEach((v) => { if (v.pais_iso) contPais[v.pais_iso] = (contPais[v.pais_iso] || 0) + 1; });
     const paises = Object.entries(contPais).sort((a, b) => b[1] - a[1]).map(([k]) => k);
     corpo.innerHTML = `
-      <label class="fld"><span class="ico">${icone('buscar', 20)}</span><input type="search" data-foco placeholder="Buscar por nome, país ou região" aria-label="Buscar vinícola" value="${esc(q)}" autocomplete="off"></label>
+      <label class="fld"><span class="ico">${icone('buscar', 20)}</span><input type="search" data-foco placeholder="Buscar por nome, país, cidade ou região" aria-label="Buscar vinícola" value="${esc(q)}" autocomplete="off"></label>
       ${paises.length ? `<div class="hs" data-paises>${[''].concat(paises).map((k) => `<button type="button" class="chip compacto${pais === k ? ' on' : ''}" aria-pressed="${pais === k}" data-p="${k}">${k ? bandeira(k) + esc(PAIS_POR_ISO[k]?.nome || k) : 'Todas'}</button>`).join('')}</div>` : ''}
       <div class="op-lista" data-lista></div>
       <div data-fim></div>`;
@@ -54,11 +54,11 @@ export function abrirSeletorVinicola({ atual, aoEscolher, direto = false, nomeIn
       const fim = corpo.querySelector('[data-fim]');
       if (!l.length && q) {
         box.innerHTML = `<p class="apoio" style="padding:8px 0">Nenhuma vinícola com '${esc(q)}'</p>`;
-        fim.innerHTML = `<div class="nao-encontrou"><span><strong>Não encontrou?</strong> Cadastre com nome, país e região.</span><button type="button" class="btn btn-primario compacto" data-nova>Cadastrar '${esc(q.length > 14 ? q.slice(0, 14) + '…' : q)}'</button></div>`;
+        fim.innerHTML = `<div class="nao-encontrou"><span><strong>Não encontrou?</strong> Cadastre com nome, país e cidade ou região.</span><button type="button" class="btn btn-primario compacto" data-nova>Cadastrar '${esc(q.length > 14 ? q.slice(0, 14) + '…' : q)}'</button></div>`;
       } else {
         box.innerHTML = (atual ? `<button type="button" class="op" data-sem><span class="txt"><span class="t1" style="color:var(--texto-2);font-weight:600">Sem vinícola</span></span></button>` : '')
           + l.map((v) => `<button type="button" class="op" data-id="${esc(v.id)}">${avatar(v.nome, 40, v.logo_url)}<span class="txt"><span class="t1">${esc(v.nome)}</span>${linhaOrigem(v) ? `<span class="t2">${bandeira(v.pais_iso)}${esc(linhaOrigem(v))}</span>` : ''}</span>${v.id === atual ? `<span class="marca">${icone('check', 22)}</span>` : ''}</button>`).join('');
-        fim.innerHTML = `<div class="nao-encontrou"><span><strong>Não encontrou?</strong> Cadastre com nome, país e região.</span><button type="button" class="btn btn-primario compacto" data-nova>Nova vinícola</button></div>`;
+        fim.innerHTML = `<div class="nao-encontrou"><span><strong>Não encontrou?</strong> Cadastre com nome, país e cidade ou região.</span><button type="button" class="btn btn-primario compacto" data-nova>Nova vinícola</button></div>`;
       }
       fim.querySelector('[data-nova]').onclick = () => folha.trocar(passoNova(q, true));
     };
@@ -91,7 +91,7 @@ export function abrirSeletorVinicola({ atual, aoEscolher, direto = false, nomeIn
           <div class="campo" data-c="nome"><label class="rotulo" for="vn">Nome *</label><input class="fld" id="vn" data-foco maxlength="${LIMITES.vinicola_nome}" value="${esc(dados.nome)}" autocapitalize="words"><span class="msg-erro" hidden>Preencha o nome</span></div>
           <div data-dup></div>
           <div class="campo"><span class="rotulo">País</span><button type="button" class="fld sel" data-pais></button></div>
-          <div class="campo"><label class="rotulo" for="vr">Região</label><label class="fld"><span class="ico">${icone('regiao', 20)}</span><input id="vr" maxlength="${LIMITES.regiao}" autocomplete="off" autocapitalize="words"></label><div data-sug></div></div>
+          <div class="campo"><label class="rotulo" for="vr">Cidade ou região</label><label class="fld"><span class="ico">${icone('regiao', 20)}</span><input id="vr" maxlength="${LIMITES.regiao}" autocomplete="off" autocapitalize="words"></label><div data-sug></div></div>
           <button type="button" class="btn btn-primario largo" data-salvar>Salvar vinícola</button>`;
         const nomeEl = corpo.querySelector('#vn');
         const desenharPais = () => {
