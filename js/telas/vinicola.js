@@ -1,15 +1,15 @@
 // Página da vinícola.
-import { icone } from '../icones.js?v=1';
-import { PAIS_POR_ISO } from '../catalogo.js?v=1';
-import { avatar, bandeira, itemVinho } from '../componentes.js?v=1';
-import { vinhosDaVinicola, mediaDe, degustacoesDe, ordenar } from '../model.js?v=1';
-import { esc, fmtNota } from '../util.js?v=1';
-import { abrirFolha, toast } from '../ui.js?v=1';
-import { voltar } from '../app.js?v=1';
-import * as store from '../store.js?v=1';
-import { getEstado } from '../store.js?v=1';
-import { abrirSeletorPais, ligarAutocompletar, regioesSugeridas } from './seletores.js?v=1';
-import { LIMITES, FOTOS_ATIVAS } from '../schema.js?v=1';
+import { icone } from '../icones.js?v=2';
+import { PAIS_POR_ISO } from '../catalogo.js?v=2';
+import { avatar, bandeira, itemVinho } from '../componentes.js?v=2';
+import { vinhosDaVinicola, mediaDe, degustacoesDe, ordenar, vinicolaPorId } from '../model.js?v=2';
+import { esc, fmtNota } from '../util.js?v=2';
+import { abrirFolha, toast } from '../ui.js?v=2';
+import { voltar } from '../app.js?v=2';
+import * as store from '../store.js?v=2';
+import { getEstado } from '../store.js?v=2';
+import { abrirSeletorPais, ligarAutocompletar, regioesSugeridas } from './seletores.js?v=2';
+import { LIMITES, FOTOS_ATIVAS } from '../schema.js?v=2';
 
 let ctx = null;
 
@@ -17,7 +17,7 @@ export function montar(c, estado) { ctx = c; desenhar(estado); }
 export function atualizar(estado) { if (ctx) desenhar(estado); }
 
 function desenhar(estado) {
-  const vc = estado.vinicolas.find((x) => x.id === ctx.params.id);
+  const vc = vinicolaPorId(estado, ctx.params.id);
   if (!vc) {
     if (!estado.carregado) return;
     ctx.raiz.innerHTML = `<header class="cab"><button type="button" class="ib" data-voltar aria-label="Voltar">${icone('voltar', 22)}</button><span class="cab-titulo"></span><span class="cab-vazio"></span></header>
@@ -39,7 +39,7 @@ function desenhar(estado) {
     <header class="cab">
       <button type="button" class="ib" data-voltar aria-label="Voltar">${icone('voltar', 22)}</button>
       <span class="cab-titulo"></span>
-      <button type="button" class="ib" data-editar aria-label="Editar vinícola">${icone('editar', 22)}</button>
+      <button type="button" class="ib" data-editar aria-label="${vc._origem === 'catalogo' && !ctx.usuario?.admin ? 'Editar observações' : 'Editar vinícola'}">${icone('editar', 22)}</button>
     </header>
     <div class="conteudo g24" style="padding-top:8px">
       <div class="vinicola-topo">
@@ -67,8 +67,9 @@ function desenhar(estado) {
 
   const r = ctx.raiz;
   r.querySelector('[data-voltar]').onclick = () => voltar('vinicolas');
-  r.querySelector('[data-editar]').onclick = () => editar(vc);
-  r.querySelector('[data-obs]')?.addEventListener('click', () => editar(vc, true));
+  const soObs = vc._origem === 'catalogo' && !ctx.usuario?.admin;
+  r.querySelector('[data-editar]').onclick = () => (soObs ? editarObs(vc) : editar(vc));
+  r.querySelector('[data-obs]')?.addEventListener('click', () => (vc._origem === 'catalogo' ? editarObs(vc) : editar(vc, true)));
   r.querySelector('[data-visitei]').onclick = (e) => {
     const b = e.currentTarget;
     const novo = b.getAttribute('aria-checked') !== 'true';
@@ -99,13 +100,35 @@ function editar(vc, focarObs = false) {
       corpo.querySelector('[data-salvar]').onclick = () => {
         const nome = corpo.querySelector('#en').value.trim();
         if (!nome) { corpo.querySelector('[data-c]').classList.add('erro'); corpo.querySelector('.msg-erro').hidden = false; return; }
-        store.atualizarVinicola(vc.id, { nome, pais_iso: d.pais_iso || null, regiao: reg.value.trim() || null, observacoes: corpo.querySelector('#eo').value.trim() || null });
+        const obs = corpo.querySelector('#eo').value.trim() || null;
+        if (vc._origem === 'catalogo') {
+          store.gravarCatalogo([{ id: vc.id, nome, pais_iso: d.pais_iso || null, regiao: reg.value.trim() || null, logo_url: vc.logo_url }]).catch(() => toast('Algo deu errado. Tente de novo.'));
+          store.atualizarVinicola(vc.id, { observacoes: obs });
+        } else store.atualizarVinicola(vc.id, { nome, pais_iso: d.pais_iso || null, regiao: reg.value.trim() || null, observacoes: obs });
         folha.fechar();
         toast('Alterações salvas');
       };
     },
   });
   void getEstado;
+}
+
+// Vinícola do catálogo: a pessoa só edita as próprias observações.
+function editarObs(vc) {
+  const folha = abrirFolha({
+    titulo: 'Observações',
+    render(corpo) {
+      corpo.innerHTML = `<p class="cap">Nome, país e região vêm do catálogo do Adeca. As observações são só suas.</p>
+        <textarea class="fld" id="eo" rows="5" data-foco maxlength="${LIMITES.observacoes}" aria-label="Observações">${esc(vc.observacoes || '')}</textarea>
+        <button type="button" class="btn btn-primario largo" data-salvar>Salvar</button>`;
+      requestAnimationFrame(() => corpo.querySelector('#eo').focus());
+      corpo.querySelector('[data-salvar]').onclick = () => {
+        store.atualizarVinicola(vc.id, { observacoes: corpo.querySelector('#eo').value.trim() });
+        folha.fechar();
+        toast('Alterações salvas');
+      };
+    },
+  });
 }
 
 export function desmontar() { ctx = null; }

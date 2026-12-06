@@ -1,19 +1,19 @@
 // Folhas de seleção: vinícola (com Nova vinícola), país e uva.
-import { icone } from '../icones.js?v=1';
-import { PAISES, PAIS_POR_ISO, REGIOES, UVAS } from '../catalogo.js?v=1';
-import { avatar, bandeira } from '../componentes.js?v=1';
-import { abrirFolha } from '../ui.js?v=1';
-import { esc, norm, debounce, iniciais, paraData } from '../util.js?v=1';
-import { getEstado } from '../store.js?v=1';
-import * as store from '../store.js?v=1';
-import { valoresUsados } from '../model.js?v=1';
-import { LIMITES, CATALOGO_VINICOLAS_ATIVO } from '../schema.js?v=1';
+import { icone } from '../icones.js?v=2';
+import { PAISES, PAIS_POR_ISO, REGIOES, UVAS } from '../catalogo.js?v=2';
+import { avatar, bandeira } from '../componentes.js?v=2';
+import { abrirFolha } from '../ui.js?v=2';
+import { esc, norm, debounce, iniciais, paraData } from '../util.js?v=2';
+import { getEstado } from '../store.js?v=2';
+import * as store from '../store.js?v=2';
+import { valoresUsados, todasVinicolas as todasDoModelo, vinicolaPorId } from '../model.js?v=2';
+import { LIMITES, CATALOGO_VINICOLAS_ATIVO } from '../schema.js?v=2';
 
 // ---------- vinícolas ----------
 function todasVinicolas() {
   const e = getEstado();
-  // [PENDENTE] Com CATALOGO_VINICOLAS_ATIVO, juntar aqui as vinícolas de catalogo_vinicolas (sem duplicar).
-  const lista = [...e.vinicolas];
+  // Junta as vinícolas da pessoa e as do catálogo (já unificadas no modelo).
+  const lista = [...todasDoModelo(e)];
   void CATALOGO_VINICOLAS_ATIVO;
   // ordem: usadas por uso mais recente; depois alfabética
   const uso = new Map();
@@ -76,7 +76,7 @@ export function abrirSeletorVinicola({ atual, aoEscolher, direto = false, nomeIn
       const b = e.target.closest('[data-id], [data-sem]');
       if (!b) return;
       folha.fechar();
-      aoEscolher(b.dataset.id ? getEstado().vinicolas.find((v) => v.id === b.dataset.id) : null);
+      aoEscolher(b.dataset.id ? vinicolaPorId(getEstado(), b.dataset.id) : null);
     });
   }
 
@@ -100,7 +100,7 @@ export function abrirSeletorVinicola({ atual, aoEscolher, direto = false, nomeIn
         desenharPais();
         const checarDup = () => {
           const n = norm(nomeEl.value);
-          const dup = n && getEstado().vinicolas.find((v) => norm(v.nome) === n && (v.pais_iso || '') === (dados.pais_iso || ''));
+          const dup = n && todasDoModelo(getEstado()).find((v) => norm(v.nome) === n && (v.pais_iso || '') === (dados.pais_iso || ''));
           const box = corpo.querySelector('[data-dup]');
           box.innerHTML = dup ? `<div class="aviso-dup"><span>Já existe '${esc(dup.nome)}' na lista</span><button type="button" class="link" data-usar>Usar esta</button></div>` : '';
           box.querySelector('[data-usar]')?.addEventListener('click', () => { folha.fechar(); aoEscolher(dup); });
@@ -122,7 +122,7 @@ export function abrirSeletorVinicola({ atual, aoEscolher, direto = false, nomeIn
           if (!n) { corpo.querySelector('[data-c]').classList.add('erro'); corpo.querySelector('.msg-erro').hidden = false; nomeEl.focus(); return; }
           const id = store.criarVinicola({ nome: n, pais_iso: dados.pais_iso, regiao: reg.value.trim(), visitei: false });
           folha.fechar();
-          aoEscolher({ id, nome: n, pais_iso: dados.pais_iso, regiao: reg.value.trim() });
+          aoEscolher({ id, nome: n, pais_iso: dados.pais_iso, regiao: reg.value.trim(), _origem: 'propria' });
         };
       },
     };

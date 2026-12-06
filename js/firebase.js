@@ -1,7 +1,7 @@
 // Backend real: Firebase Auth (Google) + Firestore com cache persistente.
-import { firebaseConfig } from './config.js?v=1';
-import { COLECOES } from './schema.js?v=1';
-import { isoDia, local } from './util.js?v=1';
+import { firebaseConfig } from './config.js?v=2';
+import { COLECOES } from './schema.js?v=2';
+import { isoDia, local } from './util.js?v=2';
 
 const V = '13.4.0';
 const BASE = `https://www.gstatic.com/firebasejs/${V}`;
@@ -49,7 +49,7 @@ export const backend = {
     fb.onAuthStateChanged(auth, async (u) => {
       if (!u) { usuario = null; aoMudar({ estado: 'deslogado' }); return; }
       const email = (u.email || '').toLowerCase();
-      usuario = { uid: u.uid, email, nome: u.displayName || email.split('@')[0], foto: u.photoURL || null };
+      usuario = { uid: u.uid, email, nome: u.displayName || email.split('@')[0], foto: u.photoURL || null, admin: local.get(`adeca:admin:${u.uid}`) === true };
       // Acesso: com cache, decide na hora; confirma no servidor em seguida.
       const liberadoAntes = local.get(`adeca:acesso:${u.uid}`) === true;
       if (liberadoAntes) aoMudar({ estado: 'ok', usuario });
@@ -57,6 +57,7 @@ export const backend = {
         const snap = await fb.getDoc(fb.doc(db, 'acessos', email));
         if (snap.exists()) {
           local.set(`adeca:acesso:${u.uid}`, true);
+          fb.getDoc(fb.doc(db, 'admins', email)).then((a) => { usuario.admin = a.exists(); local.set(`adeca:admin:${u.uid}`, usuario.admin); }).catch(() => {});
           if (!liberadoAntes) aoMudar({ estado: 'ok', usuario });
           registrarAcesso().catch((e) => console.warn('[Adeca] engajamento', e));
         } else {
@@ -95,7 +96,20 @@ export const backend = {
       (e) => aoErro?.(e),
     ));
     const subPrefs = fb.onSnapshot(fb.doc(db, ...base, 'config', 'preferencias'), (s) => cb('prefs', s.exists() ? s.data() : {}), () => {});
-    return () => { subs.forEach((u) => u()); subPrefs(); };
+    // Catálogo de vinícolas mantido pelo Dener (só leitura para os demais).
+    const subCat = fb.onSnapshot(fb.collection(db, 'catalogo_vinicolas'),
+      (snap) => cb('catalogo', snap.docs.map((d) => ({ ...reviver(d.data()), id: d.id }))),
+      (e) => { console.warn('[Adeca] catálogo', e?.code); cb('catalogo', []); });
+    return () => { subs.forEach((u) => u()); subPrefs(); subCat(); };
+  },
+
+  // Grava no catálogo de vinícolas (as regras só permitem para quem está em admins/{email}).
+  async gravarCatalogo(itens) {
+    for (let i = 0; i < itens.length; i += 400) {
+      const b = fb.writeBatch(db);
+      for (const it of itens.slice(i, i + 400)) b.set(fb.doc(db, 'catalogo_vinicolas', it.id), it.dados, { merge: true });
+      await b.commit();
+    }
   },
 
   // ops: [{ tipo: 'set'|'update'|'delete', col, id, dados }]; contadores: { campo: incremento | Date }

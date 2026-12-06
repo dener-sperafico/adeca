@@ -1,16 +1,16 @@
 // Formulário único: Novo vinho (Já provei / Quero provar), Provei, Nova degustação, Editar vinho, Editar degustação.
-import { icone, estrela } from '../icones.js?v=1';
-import { TIPOS, PAIS_POR_ISO, AROMAS, SENSORIAL, NIVEIS } from '../catalogo.js?v=1';
-import { abas, ligarAbas, dot, bandeira, avatar, garrafa, chip } from '../componentes.js?v=1';
-import { abrirSeletorVinicola, abrirSeletorPais, abrirSeletorUva, ligarAutocompletar, regioesSugeridas } from './seletores.js?v=1';
-import { confirmar, toast } from '../ui.js?v=1';
-import { esc, fmtNota, fmtDataCampo, fmtPrecoCentavos, isoDia, paraData, anoAtual, debounce, local, vibrar, capitalizarPalavras, plural } from '../util.js?v=1';
-import { LIMITES, FOTOS_ATIVAS } from '../schema.js?v=1';
-import { getEstado } from '../store.js?v=1';
-import * as store from '../store.js?v=1';
-import { parecidos, vinicolaDe, degustacoesDe } from '../model.js?v=1';
-import { navegar, voltar } from '../app.js?v=1';
-import { destacarNovo } from './quero-provar.js?v=1';
+import { icone, estrela } from '../icones.js?v=2';
+import { TIPOS, PAIS_POR_ISO, AROMAS, SENSORIAL, NIVEIS } from '../catalogo.js?v=2';
+import { abas, ligarAbas, dot, bandeira, avatar, garrafa, chip } from '../componentes.js?v=2';
+import { abrirSeletorVinicola, abrirSeletorPais, abrirSeletorUva, ligarAutocompletar, regioesSugeridas } from './seletores.js?v=2';
+import { confirmar, toast } from '../ui.js?v=2';
+import { esc, fmtNota, fmtDataCampo, fmtPrecoCentavos, isoDia, paraData, anoAtual, debounce, local, vibrar, capitalizarPalavras, plural } from '../util.js?v=2';
+import { LIMITES, FOTOS_ATIVAS } from '../schema.js?v=2';
+import { getEstado } from '../store.js?v=2';
+import * as store from '../store.js?v=2';
+import { parecidos, vinicolaDe, degustacoesDe, vinicolaPorId } from '../model.js?v=2';
+import { navegar, voltar } from '../app.js?v=2';
+import { destacarNovo } from './quero-provar.js?v=2';
 
 const CHAVE_RASCUNHO = 'adeca:rascunho:novo';
 
@@ -283,7 +283,7 @@ function ligarVinho() {
 
   // vinícola
   const desenharVinicola = () => {
-    const vin = getEstado().vinicolas.find((x) => x.id === v.vinicola_id);
+    const vin = vinicolaPorId(getEstado(), v.vinicola_id);
     r.querySelector('[data-vinicola]').innerHTML = `<span class="valor">${vin ? `${avatar(vin.nome, 28, vin.logo_url)}<span style="overflow:hidden;text-overflow:ellipsis">${esc(vin.nome)}</span>${bandeira(vin.pais_iso)}` : '<span class="vazio">Escolher vinícola</span>'}</span>${icone('seta-baixo', 20)}`;
   };
   desenharVinicola();
@@ -517,7 +517,7 @@ function dadosVinho() {
   const v = F.vinho;
   return {
     nome: v.nome.trim(), tipo: v.tipo,
-    vinicola_id: v.vinicola_id || null, vinicola_origem: v.vinicola_id ? 'propria' : null,
+    vinicola_id: v.vinicola_id || null, vinicola_origem: v.vinicola_id ? (vinicolaPorId(getEstado(), v.vinicola_id)?._origem || 'propria') : null,
     safra: v.safra === 'NV' ? 'NV' : v.safra ? Number(v.safra) : null,
     teor_alcoolico: v.teor_alcoolico ? Number(String(v.teor_alcoolico).replace(',', '.')) : null,
     uvas: v.uvas, pais_iso: v.pais_iso || null, regiao: v.regiao.trim() || null,

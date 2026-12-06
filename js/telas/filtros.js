@@ -1,11 +1,11 @@
 // Busca, filtros e ordenação compartilhados entre Adega e Quero provar.
-import { icone } from '../icones.js?v=1';
-import { TIPOS, PAIS_POR_ISO } from '../catalogo.js?v=1';
-import { chip, dot, bandeira, avatar } from '../componentes.js?v=1';
-import { abrirFolha } from '../ui.js?v=1';
-import { esc, norm, debounce } from '../util.js?v=1';
-import { opcoesFiltro, filtrosAtivos } from '../model.js?v=1';
-import { trocarQuery } from '../app.js?v=1';
+import { icone } from '../icones.js?v=2';
+import { TIPOS, PAIS_POR_ISO } from '../catalogo.js?v=2';
+import { chip, dot, bandeira, avatar } from '../componentes.js?v=2';
+import { abrirFolha } from '../ui.js?v=2';
+import { esc, norm, debounce } from '../util.js?v=2';
+import { opcoesFiltro, filtrosAtivos, vinicolaPorId } from '../model.js?v=2';
+import { trocarQuery } from '../app.js?v=2';
 
 export function lerFiltros(query) {
   const lista = (k) => (query.get(k) ? query.get(k).split(',').filter(Boolean) : []);
@@ -51,7 +51,7 @@ window.addEventListener('scroll', () => {
 export function linhaFiltros(estado, f, { comNota = true, comFav = true } = {}) {
   const ativos = filtrosAtivos(f);
   const nomeMulti = (lista, nomeDe) => (lista.length ? nomeDe(lista[0]) + (lista.length > 1 ? ` +${lista.length - 1}` : '') : null);
-  const vinNome = (id) => estado.vinicolas.find((v) => v.id === id)?.nome || 'Vinícola';
+  const vinNome = (id) => vinicolaPorId(estado, id)?.nome || 'Vinícola';
   const seta = icone('seta-baixo', 16);
   let h = '';
   if (ativos) h += `<button type="button" class="chip limpar" data-limpar>Limpar</button>`;
@@ -118,7 +118,7 @@ function folhaMulti(tipo, estado, conjunto, f, aoMudar) {
   let itens;
   if (tipo === 'pais') itens = Object.entries(op.paises).map(([k, n]) => ({ k, nome: PAIS_POR_ISO[k]?.nome || k.toUpperCase(), n, antes: bandeira(k) }));
   if (tipo === 'uva') itens = Object.entries(op.uvas).map(([k, n]) => ({ k, nome: k, n, antes: '' }));
-  if (tipo === 'vinicola') itens = Object.entries(op.vinicolas).map(([k, n]) => { const v = estado.vinicolas.find((x) => x.id === k); return { k, nome: v?.nome || 'Vinícola', n, antes: avatar(v?.nome, 32) }; });
+  if (tipo === 'vinicola') itens = Object.entries(op.vinicolas).map(([k, n]) => { const v = vinicolaPorId(estado, k); return { k, nome: v?.nome || 'Vinícola', n, antes: avatar(v?.nome, 32) }; });
   itens.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const sel = new Set(f[campo]);
   const folha = abrirFolha({

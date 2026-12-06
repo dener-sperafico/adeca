@@ -1,15 +1,15 @@
 // Detalhe do vinho.
-import { icone } from '../icones.js?v=1';
-import { SENSORIAL, PAIS_POR_ISO, AROMA_NOME } from '../catalogo.js?v=1';
-import { garrafa, bandeira, avatar, pilulaTipo, estrelasLeitura, medidor, chip } from '../componentes.js?v=1';
-import { degustacoesDe, mediaDe, vinicolaDe, sensorialConsolidado, aromasTop, indice } from '../model.js?v=1';
-import { esc, fmtNota, fmtData, fmtPreco, fmtTeor, plural, vibrar, norm } from '../util.js?v=1';
-import { abrirFolha, confirmar, toast } from '../ui.js?v=1';
-import { navegar, voltar } from '../app.js?v=1';
-import * as store from '../store.js?v=1';
-import { getEstado } from '../store.js?v=1';
-import { folhaLista } from './adega.js?v=1';
-import { LIMITES } from '../schema.js?v=1';
+import { icone } from '../icones.js?v=2';
+import { SENSORIAL, PAIS_POR_ISO, AROMA_NOME } from '../catalogo.js?v=2';
+import { garrafa, bandeira, avatar, pilulaTipo, estrelasLeitura, medidor, chip } from '../componentes.js?v=2';
+import { degustacoesDe, mediaDe, vinicolaDe, sensorialConsolidado, aromasTop, indice } from '../model.js?v=2';
+import { esc, fmtNota, fmtData, fmtPreco, fmtTeor, plural, vibrar, norm } from '../util.js?v=2';
+import { abrirFolha, confirmar, toast } from '../ui.js?v=2';
+import { navegar, voltar } from '../app.js?v=2';
+import * as store from '../store.js?v=2';
+import { getEstado } from '../store.js?v=2';
+import { folhaLista } from './adega.js?v=2';
+import { LIMITES } from '../schema.js?v=2';
 
 let ctx = null;
 

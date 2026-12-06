@@ -1,11 +1,12 @@
 // Lista de vinícolas.
-import { icone } from '../icones.js?v=1';
-import { PAIS_POR_ISO } from '../catalogo.js?v=1';
-import { avatar, bandeira, vazio } from '../componentes.js?v=1';
-import { esc, norm, plural, debounce } from '../util.js?v=1';
-import { voltar, navegar } from '../app.js?v=1';
-import { abrirSeletorVinicola } from './seletores.js?v=1';
-import { getEstado } from '../store.js?v=1';
+import { icone } from '../icones.js?v=2';
+import { PAIS_POR_ISO } from '../catalogo.js?v=2';
+import { avatar, bandeira, vazio } from '../componentes.js?v=2';
+import { esc, norm, plural, debounce } from '../util.js?v=2';
+import { voltar, navegar } from '../app.js?v=2';
+import { abrirSeletorVinicola } from './seletores.js?v=2';
+import { getEstado } from '../store.js?v=2';
+import { vinicolasDaPessoa, todasVinicolas } from '../model.js?v=2';
 
 let ctx = null, q = '', pais = '';
 
@@ -29,24 +30,28 @@ export function montar(c, estado) {
 
 export function atualizar(estado) {
   if (!ctx) return;
+  const minhas = vinicolasDaPessoa(estado);
   const cont = {};
-  estado.vinicolas.forEach((v) => { if (v.pais_iso) cont[v.pais_iso] = (cont[v.pais_iso] || 0) + 1; });
+  minhas.forEach((v) => { if (v.pais_iso) cont[v.pais_iso] = (cont[v.pais_iso] || 0) + 1; });
   const ps = Object.entries(cont).sort((a, b) => b[1] - a[1]).map(([k]) => k);
   const box = ctx.raiz.querySelector('[data-paises]');
   box.innerHTML = ps.length > 1 ? `<div class="hs">${[''].concat(ps).map((k) => `<button type="button" class="chip compacto${pais === k ? ' on' : ''}" aria-pressed="${pais === k}" data-p="${k}">${k ? bandeira(k) + esc(PAIS_POR_ISO[k]?.nome || k) : 'Todas'}</button>`).join('')}</div>` : '';
   box.onclick = (e) => { const b = e.target.closest('[data-p]'); if (!b) return; pais = b.dataset.p; atualizar(getEstado()); };
-  ctx.raiz.querySelector('[data-sub]').textContent = plural(estado.vinicolas.length, 'vinícola', 'vinícolas');
+  ctx.raiz.querySelector('[data-sub]').textContent = plural(minhas.length, 'vinícola', 'vinícolas');
   desenharLista(estado);
 }
 
 function desenharLista(estado) {
   const box = ctx.raiz.querySelector('[data-lista]');
-  if (!estado.vinicolas.length) {
+  const minhas = vinicolasDaPessoa(estado);
+  if (!minhas.length && !q) {
     box.innerHTML = vazio({ ic: 'vinicola', titulo: 'Nenhuma vinícola ainda', texto: 'As vinícolas aparecem aqui quando você escolhe uma ao cadastrar um vinho.' });
     return;
   }
   const qq = norm(q);
-  const l = estado.vinicolas
+  // Sem busca: as vinícolas da pessoa. Com busca: procura também no catálogo inteiro.
+  const base = qq ? todasVinicolas(estado) : minhas;
+  const l = base
     .filter((v) => (!pais || v.pais_iso === pais) && (!qq || norm([v.nome, v.regiao, PAIS_POR_ISO[v.pais_iso]?.nome].join(' ')).includes(qq)))
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const n = (id) => estado.vinhos.filter((v) => v.vinicola_id === id).length;

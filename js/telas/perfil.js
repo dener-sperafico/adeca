@@ -1,13 +1,13 @@
 // Perfil e estatísticas.
-import { icone } from '../icones.js?v=1';
-import { PAIS_POR_ISO } from '../catalogo.js?v=1';
-import { avatarPessoa, bandeira, dot, estrelasLeitura } from '../componentes.js?v=1';
-import { estatisticas, linhaDoTempo, mediaDe } from '../model.js?v=1';
-import { getEstado } from '../store.js?v=1';
-import { esc, fmtNota, fmtPreco, plural, MES_CURTO, anoAtual } from '../util.js?v=1';
-import { abrirFolha, confirmar } from '../ui.js?v=1';
-import { navegar, ctxGlobal } from '../app.js?v=1';
-import { VERSAO } from '../versao.js?v=1';
+import { icone } from '../icones.js?v=2';
+import { PAIS_POR_ISO } from '../catalogo.js?v=2';
+import { avatarPessoa, bandeira, dot, estrelasLeitura } from '../componentes.js?v=2';
+import { estatisticas, linhaDoTempo, mediaDe } from '../model.js?v=2';
+import { getEstado } from '../store.js?v=2';
+import { esc, fmtNota, fmtPreco, plural, MES_CURTO, anoAtual } from '../util.js?v=2';
+import { abrirFolha, confirmar } from '../ui.js?v=2';
+import { navegar, ctxGlobal } from '../app.js?v=2';
+import { VERSAO } from '../versao.js?v=2';
 
 let ctx = null;
 let recorte = '';        // ranking: '' = geral
@@ -32,6 +32,7 @@ export function atualizar(estado) {
     <nav class="menu-lista" aria-label="Mais opções">
       <a href="#/vinicolas">Vinícolas${icone('seta-direita', 20)}</a>
       <a href="#/adega/listas">Listas e tags${icone('seta-direita', 20)}</a>
+      ${u.admin ? `<a href="#/admin/catalogo">Catálogo de vinícolas${icone('seta-direita', 20)}</a>` : ''}
       <a href="#/ajustes/exportar">Exportar dados (CSV e JSON)${icone('seta-direita', 20)}</a>
       <a href="privacidade.html" target="_blank" rel="noopener">Privacidade${icone('seta-direita', 20)}</a>
       ${ctxGlobal.demo ? `<button type="button" data-reiniciar>Restaurar dados de exemplo${icone('sincronizar', 20)}</button>` : ''}

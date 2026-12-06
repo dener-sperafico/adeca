@@ -1,7 +1,7 @@
 // Formato dos dados: única fonte da verdade sobre coleções e campos.
 // Caminhos no Firestore: usuarios/{uid}/{colecao}/{id}
 
-export const COLECOES = ['vinhos', 'degustacoes', 'vinicolas', 'listas'];
+export const COLECOES = ['vinhos', 'degustacoes', 'vinicolas', 'vinicolas_info', 'listas'];
 
 export const LIMITES = {
   nome: 80, regiao: 60, uvas: 6, local: 60, ocasiao: 60, companhia: 80, harmonizacao: 120,
@@ -9,7 +9,7 @@ export const LIMITES = {
 };
 
 // Itens que dependem de decisão: ficam isolados aqui.
-export const CATALOGO_VINICOLAS_ATIVO = false; // [PENDENTE] regra do catalogo_vinicolas
+export const CATALOGO_VINICOLAS_ATIVO = true;  // catalogo_vinicolas: base mantida pelo Dener, só leitura para os demais
 export const FOTOS_ATIVAS = false;             // [PENDENTE] onde guardar fotos e logos
 
 export const CAMPOS_VINHO = ['status', 'nome', 'tipo', 'vinicola_id', 'vinicola_origem', 'safra', 'teor_alcoolico', 'uvas', 'pais_iso', 'regiao', 'foto_url', 'favorito', 'tags', 'listas', 'ultima_degustacao_em'];

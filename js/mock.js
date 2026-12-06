@@ -1,11 +1,11 @@
 // Backend falso para o modo demonstração (?demo=1). Dados de exemplo fictícios, só neste navegador.
-import { COLECOES } from './schema.js?v=1';
-import { local } from './util.js?v=1';
+import { COLECOES } from './schema.js?v=2';
+import { local } from './util.js?v=2';
 
 const CHAVE = 'adeca:demo:dados';
 const ouvintes = new Set();
 let dados = null;
-const usuario = { uid: 'demo', email: 'demo@adeca.app', nome: 'Dener', foto: null };
+const usuario = { uid: 'demo', email: 'demo@adeca.app', nome: 'Dener', foto: null, admin: true };
 
 const diasAtras = (n) => { const d = new Date(); d.setDate(d.getDate() - n); d.setHours(20, 0, 0, 0); return d; };
 
@@ -43,7 +43,13 @@ function semente() {
     d('d9', 'v4', 0, 3.5, { acidez: 'alto', aromas: ['citricos'], local: 'Praia' }),
   ];
   const listas = [{ id: 'l1', nome: 'Para presentear', descricao: 'Vinhos que eu daria de presente', criado_em: diasAtras(25), atualizado_em: diasAtras(25) }];
-  return { vinhos, degustacoes, vinicolas: vinicolas.map((x) => ({ criado_em: diasAtras(90), atualizado_em: diasAtras(90), ...x })), listas, prefs: {} };
+  const catalogo = [
+    { id: 'cat1', nome: 'Bodega Los Andes Altos', pais_iso: 'ar', regiao: 'Luján de Cuyo' },
+    { id: 'cat2', nome: 'Herdade do Sobreiro', pais_iso: 'pt', regiao: 'Alentejo' },
+    { id: 'cat3', nome: 'Cave Pampa Serrana', pais_iso: 'br', regiao: 'Campanha Gaúcha' },
+    { id: 'cat4', nome: 'Viñedos del Sur', pais_iso: 'cl', regiao: 'Vale de Colchagua' },
+  ].map((x) => ({ criado_em: diasAtras(100), atualizado_em: diasAtras(100), ...x }));
+  return { vinhos, degustacoes, vinicolas: vinicolas.map((x) => ({ criado_em: diasAtras(90), atualizado_em: diasAtras(90), ...x })), vinicolas_info: [], listas, catalogo, prefs: {} };
 }
 
 const reviverDatas = (o) => {
@@ -56,7 +62,7 @@ function carregar() {
   const salvo = local.get(CHAVE);
   if (salvo) {
     dados = salvo;
-    for (const c of COLECOES) dados[c] = (dados[c] || []).map(reviverDatas);
+    for (const c of [...COLECOES, 'catalogo']) dados[c] = (dados[c] || []).map(reviverDatas);
   } else {
     dados = semente();
     salvar();
@@ -68,7 +74,7 @@ const salvar = () => local.set(CHAVE, dados);
 
 function emitir() {
   for (const cb of ouvintes) {
-    for (const c of COLECOES) cb(c, dados[c].map((x) => ({ ...x })));
+    for (const c of [...COLECOES, 'catalogo']) cb(c, (dados[c] || []).map((x) => ({ ...x })));
     cb('prefs', dados.prefs || {});
   }
 }
@@ -85,13 +91,13 @@ export const backend = {
   usuario: () => usuario,
   ouvir(cb) {
     ouvintes.add(cb);
-    setTimeout(() => { for (const c of COLECOES) cb(c, dados[c].map((x) => ({ ...x }))); cb('prefs', dados.prefs || {}); }, 0);
+    setTimeout(() => { for (const c of [...COLECOES, 'catalogo']) cb(c, (dados[c] || []).map((x) => ({ ...x }))); cb('prefs', dados.prefs || {}); }, 0);
     return () => ouvintes.delete(cb);
   },
   async commit(ops) {
     for (const op of ops) {
       if (op.col === 'prefs') { dados.prefs = { ...(op.merge ? dados.prefs : {}), ...op.dados }; continue; }
-      const lista = dados[op.col];
+      const lista = (dados[op.col] ??= []);
       const i = lista.findIndex((x) => x.id === op.id);
       if (op.tipo === 'set') {
         const novo = { ...(op.merge && i >= 0 ? lista[i] : {}), ...op.dados, id: op.id };
@@ -101,6 +107,14 @@ export const backend = {
     }
     salvar();
     emitir();
+  },
+  async gravarCatalogo(itens) {
+    dados.catalogo ??= [];
+    for (const it of itens) {
+      const i = dados.catalogo.findIndex((x) => x.id === it.id);
+      if (i >= 0) dados.catalogo[i] = { ...dados.catalogo[i], ...it.dados }; else dados.catalogo.push({ ...it.dados, id: it.id });
+    }
+    salvar(); emitir();
   },
   // Só no demo: volta aos dados de exemplo.
   reiniciar() { local.del(CHAVE); dados = null; carregar(); emitir(); },

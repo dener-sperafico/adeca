@@ -1,10 +1,11 @@
 // Estado no aparelho + ações. Lê do backend (Firebase ou demonstração) e grava em lote.
-import { limpar } from './schema.js?v=1';
-import { novoId } from './util.js?v=1';
-import { degustacoesDe, ordemDegustacao } from './model.js?v=1';
+import { limpar } from './schema.js?v=2';
+import { novoId } from './util.js?v=2';
+import { degustacoesDe, ordemDegustacao, vinicolaPorId } from './model.js?v=2';
+import { COLECOES } from './schema.js?v=2';
 
 let backend = null;
-let estado = { vinhos: [], degustacoes: [], vinicolas: [], listas: [], prefs: {}, carregado: false };
+let estado = { vinhos: [], degustacoes: [], vinicolas: [], vinicolas_info: [], catalogo: [], listas: [], prefs: {}, carregado: false };
 const recebidas = new Set();
 const ouvintes = new Set();
 let desligar = null;
@@ -19,12 +20,12 @@ export function conectar(b, aoErro) {
   recebidas.clear();
   desligar = backend.ouvir((col, docs) => {
     recebidas.add(col);
-    estado = { ...estado, [col]: docs, carregado: recebidas.size >= 4 };
+    estado = { ...estado, [col]: docs, carregado: COLECOES.every((c) => recebidas.has(c)) };
     avisar();
   }, aoErro);
 }
 
-export function desconectar() { desligar?.(); desligar = null; estado = { vinhos: [], degustacoes: [], vinicolas: [], listas: [], prefs: {}, carregado: false }; }
+export function desconectar() { desligar?.(); desligar = null; estado = { vinhos: [], degustacoes: [], vinicolas: [], vinicolas_info: [], catalogo: [], listas: [], prefs: {}, carregado: false }; }
 
 const agora = () => new Date();
 const vinho = (id) => estado.vinhos.find((v) => v.id === id);
@@ -164,9 +165,27 @@ export function criarVinicola(dados) {
   commit([{ tipo: 'set', col: 'vinicolas', id, dados: limpar({ ...dados, criado_em: t, atualizado_em: t }) }]);
   return id;
 }
+// Vinícola própria: grava tudo. Do catálogo: "visitei" e "observacoes" vão para vinicolas_info da pessoa.
 export function atualizarVinicola(id, dados) {
+  const vc = vinicolaPorId(estado, id);
+  if (!vc) return;
+  if (vc._origem === 'catalogo') {
+    const info = {};
+    if ('visitei' in dados) info.visitei = !!dados.visitei;
+    if ('observacoes' in dados) info.observacoes = dados.observacoes || '';
+    commit([{ tipo: 'set', col: 'vinicolas_info', id, dados: { ...info, atualizado_em: agora() }, merge: true }]);
+    return;
+  }
   const atual = semMeta(estado.vinicolas.find((v) => v.id === id));
   commit([{ tipo: 'set', col: 'vinicolas', id, dados: limpar({ ...atual, ...dados, id: undefined, atualizado_em: agora() }) }]);
+}
+
+// Catálogo (só o administrador): grava em catalogo_vinicolas. itens: [{ id?, nome, pais_iso, regiao }]
+export async function gravarCatalogo(itens) {
+  const t = agora();
+  const lista = itens.map((i) => ({ id: i.id || novoId(), dados: limpar({ nome: i.nome, pais_iso: i.pais_iso, regiao: i.regiao, logo_url: i.logo_url, atualizado_em: t, ...(i.id ? {} : { criado_em: t }) }) }));
+  await backend.gravarCatalogo(lista);
+  return lista.length;
 }
 
 // ---------- listas ----------
@@ -193,6 +212,6 @@ export function backup() {
   return {
     exportado_em: new Date().toISOString(),
     vinhos: limparTudo(estado.vinhos), degustacoes: limparTudo(estado.degustacoes),
-    vinicolas: limparTudo(estado.vinicolas), listas: limparTudo(estado.listas), preferencias: estado.prefs || {},
+    vinicolas: limparTudo(estado.vinicolas), vinicolas_info: limparTudo(estado.vinicolas_info || []), listas: limparTudo(estado.listas), preferencias: estado.prefs || {},
   };
 }

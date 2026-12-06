@@ -1,6 +1,7 @@
 // Regras do domínio: funções puras sobre o estado { vinhos, degustacoes, vinicolas, listas }.
-import { PAIS_POR_ISO, AROMAS, TIPOS } from './catalogo.js?v=1';
-import { norm, paraData, meioPonto } from './util.js?v=1';
+import { PAIS_POR_ISO, AROMAS, TIPOS } from './catalogo.js?v=2';
+import { norm, paraData, meioPonto } from './util.js?v=2';
+import { CATALOGO_VINICOLAS_ATIVO } from './schema.js?v=2';
 
 const tempo = (v) => paraData(v)?.getTime() ?? 0;
 
@@ -26,10 +27,18 @@ export function indice(estado) {
     if (precos.length) precoMedio.set(id, precos.reduce((a, b) => a + b, 0) / precos.length);
     if (lista.length) ultima.set(id, tempo(lista[0].data) || tempo(lista[0].criado_em));
   }
-  const vinicolaPorId = new Map(estado.vinicolas.map((v) => [v.id, v]));
+  // Vinícolas: próprias + catálogo (com "visitei" e "observacoes" da pessoa, em vinicolas_info).
+  const info = new Map((estado.vinicolas_info || []).map((i) => [i.id, i]));
+  const proprias = estado.vinicolas.map((v) => ({ ...v, _origem: 'propria' }));
+  const catalogo = CATALOGO_VINICOLAS_ATIVO ? (estado.catalogo || []).map((c) => {
+    const i = info.get(c.id);
+    return { ...c, visitei: !!i?.visitei, observacoes: i?.observacoes || '', _origem: 'catalogo', _info: !!i };
+  }) : [];
+  const vinicolasTodas = [...proprias, ...catalogo];
+  const vinicolaPorId = new Map(vinicolasTodas.map((v) => [v.id, v]));
   const vinhoPorId = new Map(estado.vinhos.map((v) => [v.id, v]));
   cacheEstado = estado;
-  cacheIndice = { degPorVinho, media, precoMedio, ultima, vinicolaPorId, vinhoPorId };
+  cacheIndice = { degPorVinho, media, precoMedio, ultima, vinicolaPorId, vinhoPorId, vinicolasTodas };
   return cacheIndice;
 }
 
@@ -39,6 +48,8 @@ export function ordemDegustacao(a, b) {
 
 export const degustacoesDe = (estado, vinhoId) => indice(estado).degPorVinho.get(vinhoId) || [];
 export const mediaDe = (estado, vinhoId) => indice(estado).media.get(vinhoId);
+export const todasVinicolas = (estado) => indice(estado).vinicolasTodas;
+export const vinicolaPorId = (estado, id) => (id ? indice(estado).vinicolaPorId.get(id) : null);
 export const vinicolaDe = (estado, vinho) => (vinho?.vinicola_id ? indice(estado).vinicolaPorId.get(vinho.vinicola_id) : null);
 export const provados = (estado) => estado.vinhos.filter((v) => v.status === 'provado');
 export const desejados = (estado) => estado.vinhos.filter((v) => v.status === 'quero_provar');
@@ -137,11 +148,13 @@ export function ordenar(estado, vinhos, ordem) {
 }
 
 // ---------- contadores e listas ----------
-export function vinicolasUsadas(estado) {
-  const ids = new Set(estado.vinhos.map((v) => v.vinicola_id).filter(Boolean));
-  for (const v of estado.vinicolas) ids.add(v.id);
-  return ids.size;
+// Vinícolas que importam para a pessoa: usadas em algum vinho, criadas por ela ou com anotação dela.
+export function vinicolasDaPessoa(estado) {
+  const idx = indice(estado);
+  const usadas = new Set(estado.vinhos.map((v) => v.vinicola_id).filter(Boolean));
+  return idx.vinicolasTodas.filter((v) => v._origem === 'propria' || usadas.has(v.id) || v._info);
 }
+export const vinicolasUsadas = (estado) => vinicolasDaPessoa(estado).length;
 
 export function ultimasDegustacoes(estado, n = 5) {
   const idx = indice(estado);

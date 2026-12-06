@@ -1,6 +1,6 @@
 // Service worker: network-first para os arquivos do app, cache como reserva offline.
 // Os dados offline ficam com o Firestore, não aqui.
-const VERSAO = 1;
+const VERSAO = 2;
 const CACHE = `app-v${VERSAO}`;
 
 const ARQUIVOS = [
@@ -10,7 +10,7 @@ const ARQUIVOS = [
   './js/firebase.js', './js/mock.js',
   './js/telas/inicio.js', './js/telas/adega.js', './js/telas/quero-provar.js', './js/telas/perfil.js',
   './js/telas/formulario.js', './js/telas/seletores.js', './js/telas/filtros.js', './js/telas/vinho.js',
-  './js/telas/vinicola.js', './js/telas/vinicolas.js', './js/telas/lista.js', './js/telas/exportar.js',
+  './js/telas/vinicola.js', './js/telas/vinicolas.js', './js/telas/lista.js', './js/telas/exportar.js', './js/telas/admin.js',
   './fonts/manrope-latin-400-normal.woff2', './fonts/manrope-latin-500-normal.woff2',
   './fonts/manrope-latin-600-normal.woff2', './fonts/manrope-latin-800-normal.woff2',
   './icons/icone.svg', './icons/icone-192.png',

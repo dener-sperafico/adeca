@@ -1,6 +1,6 @@
 // Folha inferior, toast e diálogo de confirmação.
-import { icone } from './icones.js?v=1';
-import { esc } from './util.js?v=1';
+import { icone } from './icones.js?v=2';
+import { esc } from './util.js?v=2';
 
 const pilha = [];   // folhas/diálogos abertos (topo = último)
 
