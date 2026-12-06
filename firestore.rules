@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function liberado() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(db)/documents/acessos/$(request.auth.token.email.lower()));
+    }
+
+    // A pessoa pode conferir só o próprio acesso. Ninguém escreve pelo app.
+    match /acessos/{email} {
+      allow read: if request.auth != null && request.auth.token.email.lower() == email;
+      allow write: if false;
+    }
+
+    // Cada pessoa lê e escreve apenas a própria adega.
+    match /usuarios/{uid}/{document=**} {
+      allow read, write: if liberado() && request.auth.uid == uid;
+    }
+  }
+}

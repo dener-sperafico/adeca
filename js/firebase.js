@@ -1,0 +1,137 @@
+// Backend real: Firebase Auth (Google) + Firestore com cache persistente.
+import { firebaseConfig } from './config.js?v=1';
+import { COLECOES } from './schema.js?v=1';
+import { isoDia, local } from './util.js?v=1';
+
+const V = '13.4.0';
+const BASE = `https://www.gstatic.com/firebasejs/${V}`;
+
+let fb = null;        // módulos carregados
+let app, auth, db;
+let usuario = null;
+
+async function carregar() {
+  if (fb) return fb;
+  const [appM, authM, fsM] = await Promise.all([
+    import(`${BASE}/firebase-app.js`),
+    import(`${BASE}/firebase-auth.js`),
+    import(`${BASE}/firebase-firestore.js`),
+  ]);
+  fb = { ...appM, ...authM, ...fsM };
+  app = fb.initializeApp(firebaseConfig);
+  auth = fb.getAuth(app);
+  try {
+    db = fb.initializeFirestore(app, { localCache: fb.persistentLocalCache({ tabManager: fb.persistentMultipleTabManager() }) });
+  } catch {
+    db = fb.getFirestore(app);
+  }
+  return fb;
+}
+
+// Converte Timestamp do Firestore em Date, em qualquer nível raso.
+function reviver(dados) {
+  const o = {};
+  for (const [k, v] of Object.entries(dados)) o[k] = v && typeof v.toDate === 'function' ? v.toDate() : v;
+  return o;
+}
+
+export const backend = {
+  modo: 'firebase',
+
+  async iniciar(aoMudar) {
+    try {
+      await carregar();
+    } catch (e) {
+      console.error('[Adeca] Falha ao carregar o Firebase', e);
+      aoMudar({ estado: 'erro' });
+      return;
+    }
+    fb.onAuthStateChanged(auth, async (u) => {
+      if (!u) { usuario = null; aoMudar({ estado: 'deslogado' }); return; }
+      const email = (u.email || '').toLowerCase();
+      usuario = { uid: u.uid, email, nome: u.displayName || email.split('@')[0], foto: u.photoURL || null };
+      // Acesso: com cache, decide na hora; confirma no servidor em seguida.
+      const liberadoAntes = local.get(`adeca:acesso:${u.uid}`) === true;
+      if (liberadoAntes) aoMudar({ estado: 'ok', usuario });
+      try {
+        const snap = await fb.getDoc(fb.doc(db, 'acessos', email));
+        if (snap.exists()) {
+          local.set(`adeca:acesso:${u.uid}`, true);
+          if (!liberadoAntes) aoMudar({ estado: 'ok', usuario });
+          registrarAcesso().catch((e) => console.warn('[Adeca] engajamento', e));
+        } else {
+          local.del(`adeca:acesso:${u.uid}`);
+          aoMudar({ estado: 'sem-acesso', usuario });
+        }
+      } catch (e) {
+        if (e?.code === 'permission-denied') { local.del(`adeca:acesso:${u.uid}`); aoMudar({ estado: 'sem-acesso', usuario }); }
+        else if (!liberadoAntes) aoMudar({ estado: 'ok', usuario }); // offline sem cache de acesso: as regras ainda protegem
+      }
+    });
+  },
+
+  async entrar() {
+    await carregar();
+    const p = new fb.GoogleAuthProvider();
+    p.setCustomParameters({ prompt: 'select_account' });
+    await fb.signInWithPopup(auth, p);
+  },
+
+  async sair() {
+    await carregar();
+    if (usuario) local.del(`adeca:acesso:${usuario.uid}`);
+    await fb.signOut(auth);
+  },
+
+  usuario: () => usuario,
+
+  // Assina as coleções da adega. cb(colecao, docs)
+  ouvir(cb, aoErro) {
+    const base = ['usuarios', usuario.uid];
+    const subs = COLECOES.map((col) => fb.onSnapshot(
+      fb.collection(db, ...base, col),
+      { includeMetadataChanges: true },
+      (snap) => cb(col, snap.docs.map((d) => ({ ...reviver(d.data()), id: d.id, _pendente: d.metadata.hasPendingWrites }))),
+      (e) => aoErro?.(e),
+    ));
+    const subPrefs = fb.onSnapshot(fb.doc(db, ...base, 'config', 'preferencias'), (s) => cb('prefs', s.exists() ? s.data() : {}), () => {});
+    return () => { subs.forEach((u) => u()); subPrefs(); };
+  },
+
+  // ops: [{ tipo: 'set'|'update'|'delete', col, id, dados }]; contadores: { campo: incremento | Date }
+  async commit(ops, contadores) {
+    const b = fb.writeBatch(db);
+    const base = ['usuarios', usuario.uid];
+    for (const op of ops) {
+      const ref = op.col === 'prefs' ? fb.doc(db, ...base, 'config', 'preferencias') : fb.doc(db, ...base, op.col, op.id);
+      if (op.tipo === 'set') b.set(ref, op.dados, op.merge ? { merge: true } : undefined);
+      else if (op.tipo === 'update') b.update(ref, op.dados);
+      else if (op.tipo === 'delete') b.delete(ref);
+    }
+    if (contadores && Object.keys(contadores).length) {
+      const d = {};
+      for (const [k, v] of Object.entries(contadores)) d[k] = typeof v === 'number' ? fb.increment(v) : v;
+      b.set(fb.doc(db, ...base), d, { merge: true });
+    }
+    // Com cache offline, a gravação entra na fila local na hora; não esperamos o servidor.
+    b.commit().catch((e) => {
+      console.error('[Adeca] gravação', e);
+      window.dispatchEvent(new CustomEvent('adeca:erro-gravacao', { detail: e }));
+    });
+  },
+};
+
+// Engajamento: quem usa e quanto. Uma vez por dia por pessoa.
+async function registrarAcesso() {
+  const ref = fb.doc(db, 'usuarios', usuario.uid);
+  const hoje = isoDia(new Date());
+  const chave = `adeca:ultimo-dia:${usuario.uid}`;
+  if (local.get(chave) === hoje) return;
+  const snap = await fb.getDoc(ref).catch(() => null);
+  const dados = snap?.exists() ? snap.data() : {};
+  const novo = { email: usuario.email, nome: usuario.nome, ultimo_acesso: fb.serverTimestamp() };
+  if (!dados.primeiro_acesso) novo.primeiro_acesso = fb.serverTimestamp();
+  if (dados.ultimo_dia !== hoje) { novo.dias_ativos = fb.increment(1); novo.ultimo_dia = hoje; }
+  await fb.setDoc(ref, novo, { merge: true });
+  local.set(chave, hoje);
+}
