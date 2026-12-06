@@ -1,11 +1,11 @@
 // Catálogo de vinícolas (só o administrador): importar uma lista colada como texto.
-import { icone } from '../icones.js?v=4';
-import { PAISES, PAIS_POR_ISO, REGIOES } from '../catalogo.js?v=4';
-import { bandeira } from '../componentes.js?v=4';
-import { esc, norm, plural } from '../util.js?v=4';
-import { toast } from '../ui.js?v=4';
-import { voltar } from '../app.js?v=4';
-import { getEstado, gravarCatalogo } from '../store.js?v=4';
+import { icone } from '../icones.js?v=5';
+import { PAISES, PAIS_POR_ISO, REGIOES } from '../catalogo.js?v=5';
+import { bandeira } from '../componentes.js?v=5';
+import { esc, norm, plural } from '../util.js?v=5';
+import { toast } from '../ui.js?v=5';
+import { voltar } from '../app.js?v=5';
+import { getEstado, gravarCatalogo } from '../store.js?v=5';
 
 // Nomes aceitos para cada país (português, inglês e abreviações comuns).
 const ALIAS = {

@@ -1,15 +1,15 @@
 // Página da vinícola.
-import { icone } from '../icones.js?v=4';
-import { PAIS_POR_ISO } from '../catalogo.js?v=4';
-import { avatar, bandeira, itemVinho } from '../componentes.js?v=4';
-import { vinhosDaVinicola, mediaDe, degustacoesDe, ordenar, vinicolaPorId } from '../model.js?v=4';
-import { esc, fmtNota } from '../util.js?v=4';
-import { abrirFolha, toast } from '../ui.js?v=4';
-import { voltar } from '../app.js?v=4';
-import * as store from '../store.js?v=4';
-import { getEstado } from '../store.js?v=4';
-import { abrirSeletorPais, ligarAutocompletar, regioesSugeridas } from './seletores.js?v=4';
-import { LIMITES, FOTOS_ATIVAS } from '../schema.js?v=4';
+import { icone } from '../icones.js?v=5';
+import { PAIS_POR_ISO } from '../catalogo.js?v=5';
+import { avatar, bandeira, itemVinho } from '../componentes.js?v=5';
+import { vinhosDaVinicola, mediaDe, degustacoesDe, ordenar, vinicolaPorId } from '../model.js?v=5';
+import { esc, fmtNota } from '../util.js?v=5';
+import { abrirFolha, toast } from '../ui.js?v=5';
+import { voltar } from '../app.js?v=5';
+import * as store from '../store.js?v=5';
+import { getEstado } from '../store.js?v=5';
+import { abrirSeletorPais, ligarAutocompletar, regioesSugeridas } from './seletores.js?v=5';
+import { LIMITES, FOTOS_ATIVAS } from '../schema.js?v=5';
 
 let ctx = null;
 

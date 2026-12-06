@@ -1,10 +1,10 @@
 // Exportar dados: CSV (uma linha por degustação) e backup completo em JSON.
-import { icone } from '../icones.js?v=4';
-import { gerarCSV } from '../model.js?v=4';
-import { baixar, isoDia } from '../util.js?v=4';
-import { toast } from '../ui.js?v=4';
-import { voltar } from '../app.js?v=4';
-import { getEstado, backup } from '../store.js?v=4';
+import { icone } from '../icones.js?v=5';
+import { gerarCSV } from '../model.js?v=5';
+import { baixar, isoDia } from '../util.js?v=5';
+import { toast } from '../ui.js?v=5';
+import { voltar } from '../app.js?v=5';
+import { getEstado, backup } from '../store.js?v=5';
 
 export function montar(ctx) {
   document.title = 'Exportar dados · Adeca';

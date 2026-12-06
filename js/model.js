@@ -1,7 +1,7 @@
 // Regras do domínio: funções puras sobre o estado { vinhos, degustacoes, vinicolas, listas }.
-import { PAIS_POR_ISO, AROMAS, TIPOS } from './catalogo.js?v=4';
-import { norm, paraData, meioPonto } from './util.js?v=4';
-import { CATALOGO_VINICOLAS_ATIVO } from './schema.js?v=4';
+import { PAIS_POR_ISO, AROMAS, TIPOS } from './catalogo.js?v=5';
+import { norm, paraData, meioPonto } from './util.js?v=5';
+import { CATALOGO_VINICOLAS_ATIVO } from './schema.js?v=5';
 
 const tempo = (v) => paraData(v)?.getTime() ?? 0;
 

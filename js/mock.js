@@ -1,6 +1,6 @@
 // Backend falso para o modo demonstração (?demo=1). Dados de exemplo fictícios, só neste navegador.
-import { COLECOES } from './schema.js?v=4';
-import { local } from './util.js?v=4';
+import { COLECOES } from './schema.js?v=5';
+import { local } from './util.js?v=5';
 
 const CHAVE = 'adeca:demo:dados';
 const ouvintes = new Set();
@@ -84,8 +84,11 @@ export const backend = {
   async iniciar(aoMudar) {
     carregar();
     const sessao = sessionStorage.getItem('adeca:demo:sessao');
-    aoMudar(sessao === 'fora' ? { estado: 'deslogado' } : { estado: 'ok', usuario });
+    if (sessao === 'fora') { aoMudar({ estado: 'deslogado' }); return; }
+    if (sessionStorage.getItem('adeca:confirmou-18') === '1') { localStorage.setItem('adeca:demo:maioridade', '1'); sessionStorage.removeItem('adeca:confirmou-18'); }
+    aoMudar(localStorage.getItem('adeca:demo:maioridade') === '1' ? { estado: 'ok', usuario } : { estado: 'maioridade', usuario });
   },
+  async confirmarMaioridade() { localStorage.setItem('adeca:demo:maioridade', '1'); location.reload(); },
   async entrar() { sessionStorage.removeItem('adeca:demo:sessao'); location.reload(); },
   async sair() { sessionStorage.setItem('adeca:demo:sessao', 'fora'); location.reload(); },
   usuario: () => usuario,

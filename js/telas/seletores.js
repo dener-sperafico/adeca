@@ -1,13 +1,13 @@
 // Folhas de seleção: vinícola (com Nova vinícola), país e uva.
-import { icone } from '../icones.js?v=4';
-import { PAISES, PAIS_POR_ISO, REGIOES, UVAS } from '../catalogo.js?v=4';
-import { avatar, bandeira } from '../componentes.js?v=4';
-import { abrirFolha } from '../ui.js?v=4';
-import { esc, norm, debounce, iniciais, paraData } from '../util.js?v=4';
-import { getEstado } from '../store.js?v=4';
-import * as store from '../store.js?v=4';
-import { valoresUsados, todasVinicolas as todasDoModelo, vinicolaPorId } from '../model.js?v=4';
-import { LIMITES, CATALOGO_VINICOLAS_ATIVO } from '../schema.js?v=4';
+import { icone } from '../icones.js?v=5';
+import { PAISES, PAIS_POR_ISO, REGIOES, UVAS } from '../catalogo.js?v=5';
+import { avatar, bandeira } from '../componentes.js?v=5';
+import { abrirFolha } from '../ui.js?v=5';
+import { esc, norm, debounce, iniciais, paraData } from '../util.js?v=5';
+import { getEstado } from '../store.js?v=5';
+import * as store from '../store.js?v=5';
+import { valoresUsados, todasVinicolas as todasDoModelo, vinicolaPorId } from '../model.js?v=5';
+import { LIMITES, CATALOGO_VINICOLAS_ATIVO } from '../schema.js?v=5';
 
 // ---------- vinícolas ----------
 function todasVinicolas() {

@@ -1,8 +1,8 @@
 // Estado no aparelho + ações. Lê do backend (Firebase ou demonstração) e grava em lote.
-import { limpar } from './schema.js?v=4';
-import { novoId } from './util.js?v=4';
-import { degustacoesDe, ordemDegustacao, vinicolaPorId } from './model.js?v=4';
-import { COLECOES } from './schema.js?v=4';
+import { limpar } from './schema.js?v=5';
+import { novoId } from './util.js?v=5';
+import { degustacoesDe, ordemDegustacao, vinicolaPorId } from './model.js?v=5';
+import { COLECOES } from './schema.js?v=5';
 
 let backend = null;
 let estado = { vinhos: [], degustacoes: [], vinicolas: [], vinicolas_info: [], catalogo: [], listas: [], prefs: {}, carregado: false };

@@ -1,13 +1,13 @@
 // Perfil e estatísticas.
-import { icone } from '../icones.js?v=4';
-import { PAIS_POR_ISO } from '../catalogo.js?v=4';
-import { avatarPessoa, bandeira, dot, estrelasLeitura } from '../componentes.js?v=4';
-import { estatisticas, linhaDoTempo, mediaDe } from '../model.js?v=4';
-import { getEstado } from '../store.js?v=4';
-import { esc, fmtNota, fmtPreco, plural, MES_CURTO, anoAtual } from '../util.js?v=4';
-import { abrirFolha, confirmar } from '../ui.js?v=4';
-import { navegar, ctxGlobal } from '../app.js?v=4';
-import { VERSAO } from '../versao.js?v=4';
+import { icone } from '../icones.js?v=5';
+import { PAIS_POR_ISO } from '../catalogo.js?v=5';
+import { avatarPessoa, bandeira, dot, estrelasLeitura } from '../componentes.js?v=5';
+import { estatisticas, linhaDoTempo, mediaDe } from '../model.js?v=5';
+import { getEstado } from '../store.js?v=5';
+import { esc, fmtNota, fmtPreco, plural, MES_CURTO, anoAtual } from '../util.js?v=5';
+import { abrirFolha, confirmar } from '../ui.js?v=5';
+import { navegar, ctxGlobal } from '../app.js?v=5';
+import { VERSAO } from '../versao.js?v=5';
 
 let ctx = null;
 let recorte = '';        // ranking: '' = geral

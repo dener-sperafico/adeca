@@ -1,14 +1,14 @@
 // Adega: vinhos provados, com busca, filtros, ordenação e as abas Listas e Tags.
-import { icone } from '../icones.js?v=4';
-import { itemVinho, vazio, abas, ligarAbas, garrafa, esqueleto, chip, nadaEncontrado } from '../componentes.js?v=4';
-import { provados, filtrar, ordenar, ORDENS_ADEGA, filtrosAtivos, tagsComContagem } from '../model.js?v=4';
-import { esc, plural } from '../util.js?v=4';
-import { lerFiltros, gravarFiltros, campoBusca, ligarBusca, linhaFiltros, ligarFiltros, folhaOrdenar, mostrarChip } from './filtros.js?v=4';
-import { navegar } from '../app.js?v=4';
-import { abrirFolha, confirmar, toast } from '../ui.js?v=4';
-import * as store from '../store.js?v=4';
-import { getEstado } from '../store.js?v=4';
-import { LIMITES } from '../schema.js?v=4';
+import { icone } from '../icones.js?v=5';
+import { itemVinho, vazio, abas, ligarAbas, garrafa, esqueleto, chip, nadaEncontrado } from '../componentes.js?v=5';
+import { provados, filtrar, ordenar, ORDENS_ADEGA, filtrosAtivos, tagsComContagem } from '../model.js?v=5';
+import { esc, plural } from '../util.js?v=5';
+import { lerFiltros, gravarFiltros, campoBusca, ligarBusca, linhaFiltros, ligarFiltros, folhaOrdenar, mostrarChip } from './filtros.js?v=5';
+import { navegar } from '../app.js?v=5';
+import { abrirFolha, confirmar, toast } from '../ui.js?v=5';
+import * as store from '../store.js?v=5';
+import { getEstado } from '../store.js?v=5';
+import { LIMITES } from '../schema.js?v=5';
 
 let ctx = null, f = null, aba = 'vinhos';
 

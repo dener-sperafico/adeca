@@ -1,8 +1,8 @@
 // Início: contadores e últimas degustações.
-import { icone, simbolo } from '../icones.js?v=4';
-import { itemVinho, vazio, avatarPessoa, esqueleto } from '../componentes.js?v=4';
-import { provados, desejados, vinicolasUsadas, ultimasDegustacoes } from '../model.js?v=4';
-import { reduzMovimento } from '../util.js?v=4';
+import { icone, simbolo } from '../icones.js?v=5';
+import { itemVinho, vazio, avatarPessoa, esqueleto } from '../componentes.js?v=5';
+import { provados, desejados, vinicolasUsadas, ultimasDegustacoes } from '../model.js?v=5';
+import { reduzMovimento } from '../util.js?v=5';
 
 let ctx = null;
 let contou = false;   // anima os números só uma vez por sessão

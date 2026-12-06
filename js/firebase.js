@@ -1,7 +1,7 @@
 // Backend real: Firebase Auth (Google) + Firestore com cache persistente.
-import { firebaseConfig } from './config.js?v=4';
-import { COLECOES } from './schema.js?v=4';
-import { isoDia, local } from './util.js?v=4';
+import { firebaseConfig } from './config.js?v=5';
+import { COLECOES } from './schema.js?v=5';
+import { isoDia, local } from './util.js?v=5';
 
 const V = '13.4.0';
 const BASE = `https://www.gstatic.com/firebasejs/${V}`;
@@ -50,25 +50,38 @@ export const backend = {
       if (!u) { usuario = null; aoMudar({ estado: 'deslogado' }); return; }
       const email = (u.email || '').toLowerCase();
       usuario = { uid: u.uid, email, nome: u.displayName || email.split('@')[0], foto: u.photoURL || null, admin: local.get(`adeca:admin:${u.uid}`) === true };
-      // Acesso: com cache, decide na hora; confirma no servidor em seguida.
-      const liberadoAntes = local.get(`adeca:acesso:${u.uid}`) === true;
-      if (liberadoAntes) aoMudar({ estado: 'ok', usuario });
+      // Maioridade: confirmada uma vez por conta (campo em usuarios/{uid}). Com cache, abre na hora.
+      fb.getDoc(fb.doc(db, 'admins', email)).then((a) => { usuario.admin = a.exists(); local.set(`adeca:admin:${u.uid}`, usuario.admin); }).catch(() => {});
+      const chave = `adeca:maioridade:${u.uid}`;
+      const confirmouAgora = sessionStorage.getItem('adeca:confirmou-18') === '1';
+      if (local.get(chave) === true) {
+        aoMudar({ estado: 'ok', usuario });
+        registrarAcesso().catch((e) => console.warn('[Adeca] engajamento', e));
+        return;
+      }
       try {
-        const snap = await fb.getDoc(fb.doc(db, 'acessos', email));
-        if (snap.exists()) {
-          local.set(`adeca:acesso:${u.uid}`, true);
-          fb.getDoc(fb.doc(db, 'admins', email)).then((a) => { usuario.admin = a.exists(); local.set(`adeca:admin:${u.uid}`, usuario.admin); }).catch(() => {});
-          if (!liberadoAntes) aoMudar({ estado: 'ok', usuario });
-          registrarAcesso().catch((e) => console.warn('[Adeca] engajamento', e));
+        const snap = await fb.getDoc(fb.doc(db, 'usuarios', u.uid));
+        if (snap.exists() && snap.data().maioridade_confirmada_em) {
+          local.set(chave, true);
+        } else if (confirmouAgora) {
+          await gravarMaioridade();
         } else {
-          local.del(`adeca:acesso:${u.uid}`);
-          aoMudar({ estado: 'sem-acesso', usuario });
+          aoMudar({ estado: 'maioridade', usuario });
+          return;
         }
+        sessionStorage.removeItem('adeca:confirmou-18');
+        aoMudar({ estado: 'ok', usuario });
+        registrarAcesso().catch((e) => console.warn('[Adeca] engajamento', e));
       } catch (e) {
-        if (e?.code === 'permission-denied') { local.del(`adeca:acesso:${u.uid}`); aoMudar({ estado: 'sem-acesso', usuario }); }
-        else if (!liberadoAntes) aoMudar({ estado: 'ok', usuario }); // offline sem cache de acesso: as regras ainda protegem
+        console.warn('[Adeca] maioridade', e?.code);
+        aoMudar(confirmouAgora ? { estado: 'ok', usuario } : { estado: 'maioridade', usuario });
       }
     });
+  },
+
+  async confirmarMaioridade() {
+    await gravarMaioridade();
+    location.reload();
   },
 
   async entrar() {
@@ -80,7 +93,6 @@ export const backend = {
 
   async sair() {
     await carregar();
-    if (usuario) local.del(`adeca:acesso:${usuario.uid}`);
     await fb.signOut(auth);
   },
 
@@ -134,6 +146,13 @@ export const backend = {
     });
   },
 };
+
+// Grava a confirmação de maioridade na conta (uma vez).
+async function gravarMaioridade() {
+  await fb.setDoc(fb.doc(db, 'usuarios', usuario.uid), { maioridade_confirmada_em: fb.serverTimestamp() }, { merge: true });
+  local.set(`adeca:maioridade:${usuario.uid}`, true);
+  sessionStorage.removeItem('adeca:confirmou-18');
+}
 
 // Engajamento: quem usa e quanto. Uma vez por dia por pessoa.
 async function registrarAcesso() {

@@ -1,21 +1,21 @@
 // Entrada: escolhe o backend, cuida do login, da navegação por hash e da troca de telas.
-import { simbolo, icone } from './icones.js?v=4';
-import { navInferior } from './componentes.js?v=4';
-import { conectar, desconectar, assinar, getEstado } from './store.js?v=4';
-import { fecharTodasFolhas, toast, temCamadaAberta } from './ui.js?v=4';
-import { esc } from './util.js?v=4';
+import { simbolo, icone } from './icones.js?v=5';
+import { navInferior } from './componentes.js?v=5';
+import { conectar, desconectar, assinar, getEstado } from './store.js?v=5';
+import { fecharTodasFolhas, toast, temCamadaAberta } from './ui.js?v=5';
+import { esc } from './util.js?v=5';
 
-import * as Inicio from './telas/inicio.js?v=4';
-import * as Adega from './telas/adega.js?v=4';
-import * as QueroProvar from './telas/quero-provar.js?v=4';
-import * as Perfil from './telas/perfil.js?v=4';
-import * as Form from './telas/formulario.js?v=4';
-import * as Vinho from './telas/vinho.js?v=4';
-import * as Vinicola from './telas/vinicola.js?v=4';
-import * as Vinicolas from './telas/vinicolas.js?v=4';
-import * as ListaVinhos from './telas/lista.js?v=4';
-import * as Exportar from './telas/exportar.js?v=4';
-import * as Admin from './telas/admin.js?v=4';
+import * as Inicio from './telas/inicio.js?v=5';
+import * as Adega from './telas/adega.js?v=5';
+import * as QueroProvar from './telas/quero-provar.js?v=5';
+import * as Perfil from './telas/perfil.js?v=5';
+import * as Form from './telas/formulario.js?v=5';
+import * as Vinho from './telas/vinho.js?v=5';
+import * as Vinicola from './telas/vinicola.js?v=5';
+import * as Vinicolas from './telas/vinicolas.js?v=5';
+import * as ListaVinhos from './telas/lista.js?v=5';
+import * as Exportar from './telas/exportar.js?v=5';
+import * as Admin from './telas/admin.js?v=5';
 
 export const DEMO = new URLSearchParams(location.search).get('demo') === '1';
 const app = document.getElementById('app');
@@ -81,7 +81,7 @@ function rotear() {
   if (sessao.estado === 'carregando') return;
   const { caminho, query } = lerHash();
   if (sessao.estado === 'deslogado' || sessao.estado === 'erro') return telaLogin();
-  if (sessao.estado === 'sem-acesso') return telaSemAcesso();
+  if (sessao.estado === 'maioridade') return telaMaioridade();
   let rota = null, params = {};
   for (const r of ROTAS) {
     const m = caminho.match(r.re);
@@ -144,29 +144,46 @@ function telaLogin() {
       <span class="logo"><span class="logo-texto">adeca</span></span>
     </div>
     <p class="frase">Seus vinhos, suas notas</p>
-    <button type="button" class="btn btn-primario" id="entrar">Entrar com Google</button>
+    <div class="login-acoes">
+      <label class="check-18">
+        <input type="checkbox" id="maior18">
+        <span>Tenho 18 anos ou mais</span>
+      </label>
+      <button type="button" class="btn btn-primario" id="entrar" disabled>Entrar com Google</button>
+      <p class="legal">App para maiores de 18 anos. Ao entrar, você aceita a <a href="./privacidade.html">política de privacidade</a>.</p>
+    </div>
   </main>`;
   document.title = 'Entrar · Adeca';
-  app.querySelector('#entrar').onclick = async () => {
+  const caixa = app.querySelector('#maior18');
+  const botao = app.querySelector('#entrar');
+  caixa.onchange = () => { botao.disabled = !caixa.checked; };
+  botao.onclick = async () => {
+    if (!caixa.checked) return;
+    sessionStorage.setItem('adeca:confirmou-18', '1');
     try { await backend.entrar(); } catch (e) {
       if (e?.code !== 'auth/popup-closed-by-user' && e?.code !== 'auth/cancelled-popup-request') toast('Não foi possível entrar. Tente de novo.');
     }
   };
 }
 
-function telaSemAcesso() {
+function telaMaioridade() {
   app.innerHTML = `<main class="login entra-fade">
+    ${simbolo(64)}
     <div style="display:flex;flex-direction:column;gap:8px;max-width:320px">
-      <h1 class="h1">Acesso não liberado</h1>
-      <p class="sub">Você entrou como ${esc(sessao.usuario?.email || '')}. Peça para o Dener liberar este e-mail.</p>
+      <h1 class="h1">Confirme sua idade</h1>
+      <p class="sub">O Adeca é um app sobre vinhos, para maiores de 18 anos.</p>
     </div>
     <div style="display:flex;flex-direction:column;gap:4px;width:100%;max-width:320px">
-      <button type="button" class="btn btn-primario largo" id="outra">Entrar com outra conta</button>
+      <button type="button" class="btn btn-primario largo" id="confirmar">Tenho 18 anos ou mais</button>
       <button type="button" class="btn btn-texto largo" id="sair">Sair</button>
     </div>
   </main>`;
-  document.title = 'Acesso não liberado · Adeca';
-  app.querySelector('#outra').onclick = async () => { await backend.sair(); try { await backend.entrar(); } catch { /* cancelado */ } };
+  document.title = 'Confirme sua idade · Adeca';
+  const b = app.querySelector('#confirmar');
+  b.onclick = async () => {
+    b.disabled = true;
+    try { await backend.confirmarMaioridade(); } catch { b.disabled = false; toast('Não foi possível confirmar. Tente de novo.'); }
+  };
   app.querySelector('#sair').onclick = () => backend.sair();
 }
 
@@ -189,25 +206,24 @@ window.addEventListener('offline', () => faixa('Sem internet. Suas alterações 
 window.addEventListener('online', () => faixa('Conectado', 2000));
 
 window.addEventListener('adeca:erro-gravacao', (e) => {
-  if (e.detail?.code === 'permission-denied') { sessao = { ...sessao, estado: 'sem-acesso' }; navegar('sem-acesso', { substituir: true }); rotear(); }
-  else toast('Algo deu errado. Tente de novo.');
+  toast('Algo deu errado. Tente de novo.');
 });
 
 // ---------- partida ----------
 async function iniciar() {
   telaCarregando();
-  backend = DEMO ? (await import('./mock.js?v=4')).backend : (await import('./firebase.js?v=4')).backend;
+  backend = DEMO ? (await import('./mock.js?v=5')).backend : (await import('./firebase.js?v=5')).backend;
   if (DEMO) document.documentElement.dataset.demo = '1';
   assinar((estado) => telaAtual?.atualizar?.(estado));
   await backend.iniciar((s) => {
     const antes = sessao.estado;
     sessao = s;
     if (s.estado === 'ok' && antes !== 'ok') {
-      conectar(backend, (e) => { if (e?.code === 'permission-denied') { sessao = { ...sessao, estado: 'sem-acesso' }; rotear(); } });
+      conectar(backend, (e) => console.warn('[Adeca] leitura', e?.code));
     }
     if (s.estado !== 'ok') { desconectar(); telaAtual = null; }
     if (s.estado === 'erro') { telaLogin(); toast('Algo deu errado. Tente de novo.'); return; }
-    if (s.estado === 'ok' && (location.hash === '' || location.hash === '#/' || /^#\/(entrar|sem-acesso)/.test(location.hash))) {
+    if (s.estado === 'ok' && (location.hash === '' || location.hash === '#/' || /^#\/(entrar|maioridade)/.test(location.hash))) {
       history.replaceState(null, '', '#/inicio');
     }
     if (s.estado !== 'ok' || antes !== 'ok') rotear();

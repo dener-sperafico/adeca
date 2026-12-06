@@ -1,12 +1,12 @@
 // Lista de vinícolas.
-import { icone } from '../icones.js?v=4';
-import { PAIS_POR_ISO } from '../catalogo.js?v=4';
-import { avatar, bandeira, vazio } from '../componentes.js?v=4';
-import { esc, norm, plural, debounce } from '../util.js?v=4';
-import { voltar, navegar } from '../app.js?v=4';
-import { abrirSeletorVinicola } from './seletores.js?v=4';
-import { getEstado } from '../store.js?v=4';
-import { vinicolasDaPessoa, todasVinicolas } from '../model.js?v=4';
+import { icone } from '../icones.js?v=5';
+import { PAIS_POR_ISO } from '../catalogo.js?v=5';
+import { avatar, bandeira, vazio } from '../componentes.js?v=5';
+import { esc, norm, plural, debounce } from '../util.js?v=5';
+import { voltar, navegar } from '../app.js?v=5';
+import { abrirSeletorVinicola } from './seletores.js?v=5';
+import { getEstado } from '../store.js?v=5';
+import { vinicolasDaPessoa, todasVinicolas } from '../model.js?v=5';
 
 let ctx = null, q = '', pais = '';
 
